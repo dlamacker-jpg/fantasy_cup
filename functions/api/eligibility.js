@@ -115,13 +115,26 @@ function computePositionalOptimal(playersPoints, positionMap, rosterPositions, n
         }
       }
     } else {
-      // Unknown position (likely RB/WR/TE) — only try FLEX slots
-      for (const flexType of FLEX_ORDER) {
-        if ((remaining[flexType] || 0) > 0) {
-          remaining[flexType]--;
+      // Unknown position (after QB detection via pass_att) — almost certainly RB/WR/TE.
+      // Try exact RB/WR/TE slots first, then FLEX slots.
+      let placed = false;
+      for (const pos of ['RB', 'WR', 'TE']) {
+        if ((remaining[pos] || 0) > 0) {
+          remaining[pos]--;
           total += player.pts;
           assigned.add(player.id);
+          placed = true;
           break;
+        }
+      }
+      if (!placed) {
+        for (const flexType of FLEX_ORDER) {
+          if ((remaining[flexType] || 0) > 0) {
+            remaining[flexType]--;
+            total += player.pts;
+            assigned.add(player.id);
+            break;
+          }
         }
       }
     }
@@ -158,7 +171,7 @@ async function buildRosterMap(leagueId) {
 export async function onRequestGet(context) {
   try {
     const { request, env } = context;
-    const kv = env?.POWERUPS || null;
+    const kv = env?.POWERUPS_KV || env?.POWERUPS || null;
     const url = new URL(request.url);
     const week = parseInt(url.searchParams.get('week'));
     if (!week || week < 1 || week > 17) {
@@ -220,7 +233,13 @@ export async function onRequestGet(context) {
       posSource = `starters-${Object.keys(positionMap).length}`;
     }
 
-    // ── Step 2b: Find overall top scorer across ALL leagues (Sleeper's own scoring) ──
+    // ── Step 2b: Load player names from KV (for display) ──
+    let playerNames = null;
+    try {
+      playerNames = kv ? await kv.get('player-names', 'json') : null;
+    } catch {}
+
+    // ── Step 2c: Find overall top scorer across ALL leagues (Sleeper's own scoring) ──
     // Cross-reference players_points from all three leagues to find the single
     // highest-scoring player. Used for the FA check: if this player isn't rostered
     // in a given league, a free agent outscored all rostered players → no award.
@@ -288,6 +307,7 @@ export async function onRequestGet(context) {
         ownerName: topPlayer.roster.ownerName,
         points: Math.round(topPlayer.points * 100) / 100,
         playerId: topPlayer.playerId,
+        playerName: playerNames?.[topPlayer.playerId] || null,
       } : null;
 
       // FA check: cross-reference against the overall top scorer found across ALL leagues.
@@ -302,8 +322,15 @@ export async function onRequestGet(context) {
         });
 
         if (!rosteredIds.has(String(overallTopScorer.playerId))) {
-          faNote = `Top scorer ${overallTopScorer.playerId} (${overallTopScorer.points} pts in ${overallTopScorer.fromCup}) not rostered here — no award`;
-          topPlayerScorerResult = null;
+          const faPlayerName = playerNames?.[overallTopScorer.playerId] || overallTopScorer.playerId;
+          faNote = `FA ${faPlayerName} (${overallTopScorer.points} pts in ${overallTopScorer.fromCup}) not rostered here — no award`;
+          // Return FA info so the frontend can display "FA (Player Name - pts)"
+          topPlayerScorerResult = {
+            isFA: true,
+            playerName: faPlayerName,
+            playerId: overallTopScorer.playerId,
+            points: Math.round(overallTopScorer.points * 100) / 100,
+          };
         }
       }
 

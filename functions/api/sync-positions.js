@@ -22,7 +22,7 @@ const EXACT_SLOTS = new Set(['QB', 'RB', 'WR', 'TE', 'K', 'DEF', 'DL', 'LB', 'DB
 export async function onRequestGet(context) {
   try {
     const { env, request } = context;
-    const kv = env?.POWERUPS;
+    const kv = env?.POWERUPS_KV || env?.POWERUPS;
     if (!kv) return json({ error: 'KV namespace not configured' }, 500);
 
     const url = new URL(request.url);
@@ -68,6 +68,7 @@ export async function onRequestGet(context) {
     // ── Method 2: Try Sleeper full players DB for remaining players ──
     // ~14MB download — may timeout on some Cloudflare plans. Best-effort.
     let fullDbCount = 0;
+    const nameMap = {};
     try {
       const res = await fetch(`${SLEEPER_API}/players/nfl`);
       if (res.ok) {
@@ -76,6 +77,10 @@ export async function onRequestGet(context) {
           if (player.position && !posMap[id]) {
             posMap[id] = player.position;
             fullDbCount++;
+          }
+          // Also store player names for display
+          if (player.first_name && player.last_name) {
+            nameMap[id] = `${player.first_name} ${player.last_name}`;
           }
         }
       }
@@ -88,11 +93,19 @@ export async function onRequestGet(context) {
       expirationTtl: 2592000,
     });
 
+    // Cache player names separately (for eligibility display)
+    if (Object.keys(nameMap).length > 0) {
+      await kv.put('player-names', JSON.stringify(nameMap), {
+        expirationTtl: 2592000,
+      });
+    }
+
     return json({
       success: true,
       totalPlayers: Object.keys(posMap).length,
       fromStarters: starterCount,
       fromFullDb: fullDbCount,
+      playerNames: Object.keys(nameMap).length,
       sample: Object.entries(posMap).slice(0, 10).map(([id, pos]) => ({ id, pos })),
     });
   } catch (err) {

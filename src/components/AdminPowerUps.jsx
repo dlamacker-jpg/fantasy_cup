@@ -134,15 +134,28 @@ function EligibilityTab() {
                         <div className="flex-1">
                           <p className="text-[10px] text-gray-500">{meta.label}</p>
                           {winner ? (
-                            <div className="flex items-center gap-1.5">
-                              <CharacterBadge character={winner.character} size="xs" />
-                              <span className="text-xs text-white font-bold">{winner.character}</span>
-                              <span className="text-[10px] text-gray-400">
-                                {winner.margin && `(${winner.margin} pts)`}
-                                {winner.points && `(${winner.points} pts)`}
-                                {winner.accuracy && `(${winner.accuracy}%)`}
-                                {winner.optimal && !winner.accuracy && `(${winner.optimal} opt)`}
-                              </span>
+                            <div>
+                              <div className="flex items-center gap-1.5">
+                                {winner.isFA ? (
+                                  <span className="text-xs text-red-400 font-bold">FA</span>
+                                ) : (
+                                  <>
+                                    <CharacterBadge character={winner.character} size="xs" />
+                                    <span className="text-xs text-white font-bold">{winner.character}</span>
+                                  </>
+                                )}
+                                <span className="text-[10px] text-gray-400">
+                                  {winner.margin && `(${winner.margin} pts)`}
+                                  {winner.points && !winner.playerName && `(${winner.points} pts)`}
+                                  {winner.accuracy && `(${winner.accuracy}%)`}
+                                  {winner.optimal && !winner.accuracy && `(${winner.optimal} opt)`}
+                                </span>
+                              </div>
+                              {winner.playerName && key === 'topPlayerScorer' && (
+                                <p className="text-[10px] text-gray-500 ml-6 mt-0.5">
+                                  {winner.playerName} — {winner.points} pts
+                                </p>
+                              )}
                             </div>
                           ) : (
                             <span className="text-xs text-gray-600">—</span>
