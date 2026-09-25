@@ -5,10 +5,19 @@ import { useAuth } from '../hooks/useAuth';
 
 // ─── Menu structure ───
 // Admin item is gated by role — see useNavGroups()
+// Nav icon helper — renders a small image icon or falls back to emoji
+function NavIcon({ src, emoji, size = 20, className = '' }) {
+  if (src) {
+    return <img src={src} alt="" className={`inline-block ${className}`} style={{ width: size, height: size }} loading="lazy" />;
+  }
+  return <span className={`text-base ${className}`}>{emoji}</span>;
+}
+
 const BASE_NAV_GROUPS = [
   {
     label: 'Race',
     emoji: '🏁',
+    icon: '/icons/nav/race.png',
     items: [
       { to: '/', label: 'Leaderboard', emoji: '🏆' },
       { to: '/rankings', label: 'Rankings', emoji: '⚡' },
@@ -22,6 +31,7 @@ const BASE_NAV_GROUPS = [
   {
     label: 'Cups',
     emoji: '🏅',
+    icon: '/icons/nav/cups.png',
     items: [
       { to: '/cup/mushroom', label: 'Mushroom', emoji: '🍄' },
       { to: '/cup/flower', label: 'Flower', emoji: '🌼' },
@@ -31,6 +41,7 @@ const BASE_NAV_GROUPS = [
   {
     label: 'Stats',
     emoji: '📊',
+    icon: '/icons/nav/stats.png',
     items: [
       { to: '/standings', label: 'Advanced Stats', emoji: '📊' },
       { to: '/records', label: 'Records', emoji: '📜' },
@@ -42,6 +53,7 @@ const BASE_NAV_GROUPS = [
   {
     label: 'My Profile',
     emoji: '👤',
+    icon: '/icons/nav/profile.png',
     items: [
       { to: '/profile', label: 'My Profile', emoji: '👤' },
     ],
@@ -49,6 +61,7 @@ const BASE_NAV_GROUPS = [
   {
     label: 'Racers',
     emoji: '🏎️',
+    icon: '/icons/nav/racers.png',
     items: [
       { to: '/members', label: 'Active Racers', emoji: '🏁' },
       { to: '/departed', label: 'Departed', emoji: '🪦' },
@@ -57,6 +70,7 @@ const BASE_NAV_GROUPS = [
   {
     label: 'League Intel',
     emoji: '🔍',
+    icon: '/icons/nav/league-intel.png',
     items: [
       { to: '/schedule', label: 'Schedule', emoji: '📅' },
       { to: '/rosters', label: 'Rosters', emoji: '📋' },
@@ -69,6 +83,7 @@ const BASE_NAV_GROUPS = [
   {
     label: 'Getting Started',
     emoji: '🚀',
+    icon: '/icons/nav/getting-started.png',
     items: [
       { to: '/welcome', label: 'Getting Started', emoji: '🚀' },
     ],
@@ -85,7 +100,7 @@ function useNavGroups() {
       if (group.label !== 'League Intel') return group;
       return {
         ...group,
-        items: [...group.items, { to: '/week-summary', label: 'Week Summary', emoji: '📊' }, { to: '/commish-guide', label: 'Commish Guide', emoji: '👑' }, { to: '/admin', label: 'Admin', emoji: '⚙️' }],
+        items: [...group.items, { to: '/week-summary', label: 'Week Summary', emoji: '📊' }, { to: '/commish-guide', label: 'Commish Guide', emoji: '👑', icon: '/icons/nav/commissioner.png' }, { to: '/admin', label: 'Admin', emoji: '⚙️', icon: '/icons/nav/commissioner.png' }],
       };
     });
   }, [isAdmin]);
@@ -122,14 +137,15 @@ function DesktopDropdown({ group }) {
         to={item.to}
         onClick={() => play('click')}
         className={({ isActive }) =>
-          `px-3 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${
+          `px-3 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 ${
             isActive
               ? 'bg-mk-blue text-white shadow-lg shadow-mk-blue/30'
               : 'text-gray-300 hover:text-white hover:bg-white/10'
           }`
         }
       >
-        {item.emoji} {item.label}
+        <NavIcon src={group.icon || item.icon} emoji={item.emoji} size={20} />
+        {item.label}
       </NavLink>
     );
   }
@@ -141,7 +157,7 @@ function DesktopDropdown({ group }) {
       onMouseLeave={handleLeave}
     >
       <button
-        className={`px-3 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap flex items-center gap-1 ${
+        className={`px-3 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 ${
           isGroupActive
             ? 'bg-mk-blue text-white shadow-lg shadow-mk-blue/30'
             : 'text-gray-300 hover:text-white hover:bg-white/10'
@@ -149,7 +165,8 @@ function DesktopDropdown({ group }) {
         onClick={() => setOpen(!open)}
         aria-expanded={open}
       >
-        {group.emoji} {group.label}
+        <NavIcon src={group.icon} emoji={group.emoji} size={20} />
+        {group.label}
         <svg
           className={`w-3 h-3 transition-transform ${open ? 'rotate-180' : ''}`}
           fill="none"
@@ -175,7 +192,7 @@ function DesktopDropdown({ group }) {
                 }`
               }
             >
-              <span className="text-base">{item.emoji}</span>
+              <NavIcon src={item.icon} emoji={item.emoji} size={18} />
               {item.label}
             </NavLink>
           ))}
@@ -264,7 +281,7 @@ export function MobileMenu({ open, onClose }) {
                     }`
                   }
                 >
-                  <span className="text-base">{item.emoji}</span>
+                  <NavIcon src={group.icon || item.icon} emoji={item.emoji} size={22} />
                   {item.label}
                 </NavLink>
               );
@@ -282,7 +299,7 @@ export function MobileMenu({ open, onClose }) {
                   }`}
                 >
                   <span className="flex items-center gap-3">
-                    <span className="text-base">{group.emoji}</span>
+                    <NavIcon src={group.icon} emoji={group.emoji} size={22} />
                     {group.label}
                   </span>
                   <svg
@@ -311,7 +328,7 @@ export function MobileMenu({ open, onClose }) {
                           }`
                         }
                       >
-                        <span>{item.emoji}</span>
+                        <NavIcon src={item.icon} emoji={item.emoji} size={18} />
                         {item.label}
                       </NavLink>
                     ))}

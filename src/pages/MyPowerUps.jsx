@@ -651,15 +651,14 @@ function Dashboard() {
               <div className="space-y-1.5 text-sm text-gray-300">
                 <p>• Power-ups auto-roll every Tuesday after Monday Night Football scores finalize</p>
                 <p>• Deploy your power-up before Thursday Night Football kickoff (8:15 PM ET)</p>
-                <p>• Power-ups can only be used in the current week — no saving for later weeks</p>
+                <p>• Power-ups stay in your inventory until you deploy or discard them — max 3 at a time</p>
                 <p>• Offensive power-ups (except Lightning) automatically target your current opponent</p>
-                <p>• Shells can be shot across multiple leagues — triple shells assign one shot per league</p>
+                <p>• Triple shells fire one shell per league — hitting your opponent in each cup</p>
                 <p>• Holding a triple shell gives you defensive charges — if an opponent fires a shell at you, one charge blocks it automatically</p>
                 <p>• One power-up per week — choose wisely</p>
                 <p>• Shells can be "held" to free up inventory and used for defense</p>
                 <p>• Must use your held item before deploying anything else</p>
                 <p>• No power-ups during playoffs (Weeks 15-17)</p>
-                <p>• Only one power-up can target each owner per league per week (except Lightning)</p>
               </div>
             </div>
           </div>

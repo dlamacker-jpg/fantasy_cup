@@ -599,7 +599,7 @@ export default function Welcome() {
 
         <div className="relative z-10 flex flex-col items-center gap-6">
           <img
-            src="/logo-mario-kart.svg"
+            src="/logo-mario-kart-cup.png"
             alt="Mario Kart Fantasy Cup"
             className="h-24 sm:h-32 md:h-40 w-auto animate-float drop-shadow-[0_0_40px_rgba(255,215,0,0.3)]"
           />

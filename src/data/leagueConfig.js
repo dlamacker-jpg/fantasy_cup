@@ -214,7 +214,7 @@ export const POWER_UP_RULES = [
   'Can only use one power-up per week.',
   'Power-ups cannot be used in the playoffs.',
   'Each team\'s power-up list is private — communicated by the commissioner directly.',
-  'Only one power-up can target a single owner per league per week (except Lightning).',
+  'Offensive power-ups (except Lightning) can only target your current opponent.',
   'Power-ups accrue at the Fantasy Cup level and can be deployed in any league.',
   'Tiebreakers will be taken to a wheel.',
   'Everybody starts with one power-up.',

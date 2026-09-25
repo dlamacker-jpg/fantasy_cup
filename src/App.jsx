@@ -83,7 +83,7 @@ function AppInner() {
             {/* Logo */}
             <Link to="/" className="flex items-center gap-3 group shrink-0">
               <img
-                src="/logo-mario-kart.svg"
+                src="/logo-mario-kart-cup.png"
                 alt="Mario Kart Cup"
                 className="h-8 sm:h-10 lg:h-12 w-auto max-w-[140px] sm:max-w-[180px] lg:max-w-none transition-transform group-hover:scale-105"
               />
