@@ -3632,7 +3632,7 @@ export const NEWSLETTERS = [
       {
         type: "matchup-results",
         title: "🏆 Playoff Matchups — Wild Card Round",
-        matchups: [
+        cups: [
           {
             emoji: "🍄",
             name: "Mushroom Cup — Wild Card",
@@ -3784,7 +3784,7 @@ export const NEWSLETTERS = [
       {
         type: "matchup-results",
         title: "🏆 Playoff Matchups — Semifinals",
-        matchups: [
+        cups: [
           {
             emoji: "🍄",
             name: "Mushroom Cup — Semifinals",
