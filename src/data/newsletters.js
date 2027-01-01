@@ -3919,6 +3919,47 @@ export const NEWSLETTERS = [
         ]
       },
       {
+        type: "storylines",
+        title: "🏁 Championship Week — Overall Cup Placement Scenarios",
+        items: [
+          {
+            emoji: "👑",
+            title: "King Boo Has Clinched the Overall Title",
+            body: "Even if King Boo goes 0-2 in his championship games, he finishes 32-15 — still two full wins ahead of Funky Kong's best possible record of 31-17. The overall crown belongs to Shay. The only question left is whether he finishes 34-13 (the sweep), 33-14, or 32-15."
+          },
+          {
+            emoji: "🐒",
+            title: "Funky Kong Locked Into 2nd Place",
+            body: "Funky Kong finishes either 31-17 (with a Star Cup title) or 30-18 (runner-up). Either way, he's comfortably ahead of everyone below him and can't catch King Boo. Connor locks up the 2nd-place overall finish regardless of the Star Cup result."
+          },
+          {
+            emoji: "🦍",
+            title: "DK vs Waluigi: The Battle for 3rd",
+            body: "This is the real placement drama. Waluigi is locked at 25-21. If DK wins the Flower Cup, he jumps to 25-21 — tying Waluigi for 3rd. If DK loses, he finishes 24-22 (4th). So DK's Flower Cup final against King Boo isn't just about the trophy — it's about the overall podium."
+          },
+          {
+            emoji: "🍑",
+            title: "Peach and Bowser: Frozen in Place",
+            body: "Princess Peach (23-21) and Bowser (22-21) are both eliminated and their records are final. Peach finishes 5th and Bowser 6th regardless of championship results — unless DK loses, which would keep DK at 24-22 and leave the 3rd-through-6th order as Waluigi, DK, Peach, Bowser."
+          },
+          {
+            emoji: "🦖",
+            title: "Yoshi's Ceiling: 7th at Best",
+            body: "Even with a Star Cup title, Yoshi goes from 21-23 to 22-23 — not enough to pass Bowser (22-21). The Cinderella run earns a trophy but can't move the needle on overall placement. Still, winning a cup title from the 6-seed would be the upset story of the season."
+          },
+          {
+            emoji: "🍄",
+            title: "Toad's Ceiling: 8th at Best",
+            body: "Toad is 20-23 entering the Mushroom Cup final. A win gets him to 21-23 — tying Yoshi's current record but not passing anyone above. A loss keeps him at 20-24. The Mushroom Cup trophy is the prize, not a standings climb."
+          },
+          {
+            emoji: "📊",
+            title: "Final Standings Scenarios at a Glance",
+            body: "1st: King Boo (32-15 to 34-13) — CLINCHED\n2nd: Funky Kong (30-18 or 31-17) — CLINCHED\n3rd: Waluigi (25-21) or DK (25-21 if he wins Flower) — TBD\n4th: DK (24-22 if he loses) or Waluigi — TBD\n5th: Princess Peach (23-21) — LOCKED\n6th: Bowser (22-21) — LOCKED\n7th-8th: Yoshi/Toad depending on results\n9th: Luigi (19-24) — LOCKED\n10th: Wario (18-25) — LOCKED\n11th: Mario (16-26) — LOCKED\n12th: Dry Bones (14-28) — LOCKED"
+          }
+        ]
+      },
+      {
         type: "closing",
         title: "Championship Week",
         body: "The brackets are down to the final two in every cup. Three titles on the line.\n\nWeek 17 Championship matchups:\n• 🍄 Mushroom Cup Final: King Boo vs Toad\n• 🌸 Flower Cup Final: King Boo vs Donkey Kong\n• ⭐ Star Cup Final: Funky Kong vs Yoshi\n\nKing Boo is playing for two trophies. DK is the underdog in Flower. Yoshi and Funky Kong — two upsetters — battle for the Star Cup. This is what 17 weeks have been building toward.\n\nMay the best racers win.",
