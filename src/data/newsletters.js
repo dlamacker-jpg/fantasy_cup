@@ -3625,7 +3625,7 @@ export const NEWSLETTERS = [
     headerImage: "/newsletter/newsroom.webp",
     sections: [
       {
-        type: "intro",
+        type: "hero",
         title: "The Postseason Begins",
         body: "Fourteen weeks of jockeying, power-ups, and point-chasing are over. Now it's win or go home.\n\nWeek 15 is the Wild Card round — seeds 3 through 6 in each cup play a single-elimination game, and the survivors earn a date with a top-two seed next week. King Boo earned a first-round bye in all three cups. Toad has one in Mushroom, Funky Kong in Flower, and Princess Peach in Star.\n\nFour characters are eliminated outright. Eight live to fight another week. Let's see who punched their ticket."
       },
@@ -3777,7 +3777,7 @@ export const NEWSLETTERS = [
     headerImage: "/newsletter/newsroom.webp",
     sections: [
       {
-        type: "intro",
+        type: "hero",
         title: "Four Become Two",
         body: "The top seeds are off their bye and the semifinal round delivers. Three cups, six games, and when the dust settles we'll know our championship matchups.\n\nKing Boo entered all three semis as a 1- or 2-seed. Funky Kong had two shots. Waluigi — the Wild Card darling — was alive in two cups. Only three characters will make it to championship week in each bracket.\n\nLet's see who survived."
       },
