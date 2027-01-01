@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="my badges">
+  <circle cx="32" cy="32" r="29" fill="#071538" stroke="#0877ff" stroke-width="3"/>
+  <path d="M7 44h7M50 20h7" stroke="#ed344a" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="24" fill="none" stroke="#f5bd35" stroke-width="1.5" opacity=".75"/>
+  <g transform="translate(8 8) scale(2)" fill="none" stroke="#ffca35" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></g>
+  </svg>

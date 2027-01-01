@@ -39,6 +39,7 @@ export const LEAGUE_META = {
     type: 'Standard',
     color: '#E52521',
     gradient: 'from-red-600 to-red-800',
+    heroImage: '/cup-art/mushroom-cup.webp',
   },
   flower: {
     name: 'Flower Cup',
@@ -46,6 +47,7 @@ export const LEAGUE_META = {
     type: 'Best Ball',
     color: '#43B047',
     gradient: 'from-green-500 to-green-700',
+    heroImage: '/cup-art/flower-cup.webp',
   },
   star: {
     name: 'Star Cup',
@@ -53,6 +55,7 @@ export const LEAGUE_META = {
     type: 'Auction',
     color: '#FBBE00',
     gradient: 'from-yellow-400 to-yellow-600',
+    heroImage: '/cup-art/star-cup.webp',
   },
 };
 
@@ -99,6 +102,39 @@ export const OWNERS = {
   '862405907403968512':  { name: 'Josh Weinstein',     character: 'Waluigi',        sleeper: 'jmarshawn' },
   '706673856089223168':  { name: 'Shay Melby',         character: 'King Boo',       sleeper: 'shaybone' },
 };
+
+// ─── Power-Up Matchup Overrides ───
+// When a power-up flips a matchup result, the score-based winner differs from the
+// official Sleeper winner. These overrides tell the app which matchups were flipped
+// so H2H records, record book, and analytics show the correct official winner.
+// officialWinnerId = the owner who WON per Sleeper (despite losing on score)
+// officialLoserId  = the owner who LOST per Sleeper (despite winning on score)
+export const POWER_UP_OVERRIDES = [
+  {
+    season: 2026,
+    week: 7,
+    cup: 'mushroom',
+    officialWinnerId: '1116491330982637568',  // Funky Kong (scored 141.30, lost on score)
+    officialLoserId:  '706673856089223168',   // King Boo   (scored 143.08, won on score)
+  },
+];
+
+// Helper: build a per-cup quick-lookup map for overrides
+// Returns { cupKey: { "week:ownerA:ownerB": { winnerId, loserId } } }
+export function buildOverrideLookup(season) {
+  const lookup = {};
+  POWER_UP_OVERRIDES
+    .filter(o => o.season === season)
+    .forEach(o => {
+      if (!lookup[o.cup]) lookup[o.cup] = {};
+      // Key both directions so lookup works regardless of which side is "A" vs "B"
+      const k1 = `${o.week}:${o.officialWinnerId}:${o.officialLoserId}`;
+      const k2 = `${o.week}:${o.officialLoserId}:${o.officialWinnerId}`;
+      lookup[o.cup][k1] = { winnerId: o.officialWinnerId, loserId: o.officialLoserId };
+      lookup[o.cup][k2] = { winnerId: o.officialWinnerId, loserId: o.officialLoserId };
+    });
+  return lookup;
+}
 
 // ─── Scoring tables (from bylaws) ───
 export const REG_SEASON_POINTS = {
@@ -182,10 +218,8 @@ export const POWER_UPS = [
     effect: 'Immune to all power-ups this week + adds +5 pts' },
   { name: 'Lightning',          icon: '⚡',  tier: 4, prob: 4,  holdable: false, type: 'offensive-aoe',
     effect: 'Everyone loses -5 pts (except Star holders) + you lose a held item' },
-  { name: 'Super Horn',         icon: '📯',  tier: 4, prob: 4,  holdable: false, type: 'self-boost',
-    effect: 'All your players guaranteed to hit their projections' },
   { name: 'Kimek\'s Magic',     icon: '🪄',  tier: 5, prob: 2,  holdable: false, type: 'special',
-    effect: 'Change this week\'s matchup to a team of your choosing (once per team)' },
+    effect: 'Change your matchup — random opponent if you\'re below them in standings, your choice if above (once per team)' },
   { name: 'Blue Spiked Shell',  icon: '💙',  tier: 5, prob: 2,  holdable: false, type: 'offensive',
     effect: 'Force bench an opponent\'s starter (must have a viable replacement)' },
   { name: 'Warp Pipe',          icon: '🟩',  tier: 5, prob: 2,  holdable: false, type: 'self-boost',

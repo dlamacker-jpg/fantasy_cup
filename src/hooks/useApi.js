@@ -36,9 +36,15 @@ export const api = {
 
   // Deploy (owner-initiated — week auto-detected, opponent auto-resolved)
   // targetLeague = single league key, targetLeagues = array for multi-shot shells
-  deployPowerUp: (ownerId, powerUpIndex, { targetLeague, targetLeagues, action, notes } = {}) => apiFetch('/deploy', {
+  deployPowerUp: (ownerId, powerUpIndex, { targetLeague, targetLeagues, action, notes, benchPlayerId, benchPlayerName, targetOwnerId, newOpponentId, newOpponentCharacter, originalOpponentId, kimekChoice } = {}) => apiFetch('/deploy', {
     method: 'POST',
-    body: JSON.stringify({ ownerId, powerUpIndex, targetLeague, targetLeagues, action, notes }),
+    body: JSON.stringify({ ownerId, powerUpIndex, targetLeague, targetLeagues, action, notes, benchPlayerId, benchPlayerName, targetOwnerId, newOpponentId, newOpponentCharacter, originalOpponentId, kimekChoice }),
+  }),
+
+  // Fire a held shell (use-held action — no powerUpIndex needed)
+  deployHeldItem: (ownerId, { targetLeague, targetLeagues, notes } = {}) => apiFetch('/deploy', {
+    method: 'POST',
+    body: JSON.stringify({ ownerId, powerUpIndex: 0, targetLeague, targetLeagues, action: 'use-held', notes }),
   }),
 
   // Current NFL week
@@ -114,6 +120,37 @@ export const api = {
     headers: { 'X-Owner-Id': commissionerId },
     body: JSON.stringify({ action: 'revoke', ownerId, index, reason }),
   }),
+  resolveGhost: (commissionerId, ghostOwnerId, week) => apiFetch('/powerups', {
+    method: 'POST',
+    headers: { 'X-Owner-Id': commissionerId },
+    body: JSON.stringify({ action: 'ghost-resolve', ghostOwnerId, week }),
+  }),
+  // Roster data (for Blue Shell / Warp Pipe / Kimek's Magic)
+  getRoster: (leagueKey, week, ownerId) => apiFetch(`/roster?league=${leagueKey}&week=${week}&ownerId=${ownerId}`),
+  getStandings: (leagueKey) => apiFetch(`/roster?mode=standings&league=${leagueKey}`),
+
+  // Power-up resolution (commissioner)
+  activateStar: (commissionerId, ownerId, week) => apiFetch('/powerups', {
+    method: 'POST',
+    headers: { 'X-Owner-Id': commissionerId },
+    body: JSON.stringify({ action: 'star-activate', ownerId, week }),
+  }),
+  resolveKimek: (commissionerId, ownerId, { league, week, newOpponentId, originalOpponentId }) => apiFetch('/powerups', {
+    method: 'POST',
+    headers: { 'X-Owner-Id': commissionerId },
+    body: JSON.stringify({ action: 'kimek-resolve', ownerId, league, week, newOpponentId, originalOpponentId }),
+  }),
+  resolveBlueShell: (commissionerId, ownerId, { league, week, targetOwnerId, benchPlayerId, benchPlayerName }) => apiFetch('/powerups', {
+    method: 'POST',
+    headers: { 'X-Owner-Id': commissionerId },
+    body: JSON.stringify({ action: 'blue-shell-resolve', ownerId, league, week, targetOwnerId, benchPlayerId, benchPlayerName }),
+  }),
+  resolveWarpPipe: (commissionerId, ownerId, { league, week, benchPlayerId, benchPlayerName, starterPlayerId, starterPlayerName }) => apiFetch('/powerups', {
+    method: 'POST',
+    headers: { 'X-Owner-Id': commissionerId },
+    body: JSON.stringify({ action: 'warp-pipe-resolve', ownerId, league, week, benchPlayerId, benchPlayerName, starterPlayerId, starterPlayerName }),
+  }),
+
   getCommissionerLog: () => apiFetch('/commissioner?log=true'),
   getWeekPhase: (week) => apiFetch(`/commissioner?phase=true&week=${week}`),
   setWeekPhase: (commissionerId, week, phase) => apiFetch('/commissioner', {

@@ -16,76 +16,66 @@ function NavIcon({ src, emoji, size = 20, className = '' }) {
 const BASE_NAV_GROUPS = [
   {
     label: 'Race',
-    emoji: '🏁',
     icon: '/icons/nav/race.png',
     items: [
-      { to: '/', label: 'Leaderboard', emoji: '🏆' },
-      { to: '/rankings', label: 'Rankings', emoji: '⚡' },
-      { to: '/recap', label: 'Recap', emoji: '📰' },
-      { to: '/newsletter', label: 'Newsletter', emoji: '📬' },
-      { to: '/sacko', label: 'Sacko', emoji: '🍌' },
-      { to: '/mvp', label: 'MVP', emoji: '🎖️' },
-      { to: '/bonus', label: 'Bonus', emoji: '🎁' },
+      { to: '/', label: 'Leaderboard', icon: '/icons/leaderboard.svg' },
+      { to: '/rankings', label: 'Rankings', icon: '/icons/rankings.svg' },
+      { to: '/recap', label: 'Recap', icon: '/icons/recap.svg' },
+      { to: '/newsletter', label: 'Newsletter', icon: '/icons/newsletter.svg' },
+      { to: '/sacko', label: 'Sacko', icon: '/icons/sacko.svg' },
+      { to: '/mvp', label: 'MVP', icon: '/icons/mvp.svg' },
+      { to: '/bonus', label: 'Bonus', icon: '/icons/bonus.svg' },
     ],
   },
   {
     label: 'Cups',
-    emoji: '🏅',
     icon: '/icons/nav/cups.png',
     items: [
-      { to: '/cup/mushroom', label: 'Mushroom', emoji: '🍄' },
-      { to: '/cup/flower', label: 'Flower', emoji: '🌼' },
-      { to: '/cup/star', label: 'Star', emoji: '⭐' },
+      { to: '/cup/mushroom', label: 'Mushroom', icon: '/icons/mushroom-cup.svg' },
+      { to: '/cup/flower', label: 'Flower', icon: '/icons/flower-cup.svg' },
+      { to: '/cup/star', label: 'Star', icon: '/icons/star-cup.svg' },
     ],
   },
   {
     label: 'Stats',
-    emoji: '📊',
     icon: '/icons/nav/stats.png',
     items: [
-      { to: '/standings', label: 'Advanced Stats', emoji: '📊' },
-      { to: '/records', label: 'Records', emoji: '📜' },
-      { to: '/h2h', label: 'H2H', emoji: '🏁' },
-      { to: '/trophies', label: 'Trophies', emoji: '🏆' },
-      { to: '/performers', label: 'Top Performers', emoji: '🏈' },
-    ],
-  },
-  {
-    label: 'My Profile',
-    emoji: '👤',
-    icon: '/icons/nav/profile.png',
-    items: [
-      { to: '/profile', label: 'My Profile', emoji: '👤' },
+      { to: '/standings', label: 'Advanced Stats', icon: '/icons/advanced-stats.svg' },
+      { to: '/trophies', label: 'Hall of Champions', icon: '/icons/trophies.svg' },
+      { to: '/performers', label: 'Top Performers', icon: '/icons/top-performers.svg' },
+      { to: '/ownership', label: 'Ownership Exposure', icon: '/icons/my-rosters.svg' },
+      { to: '/matchups', label: 'Matchup Center', emoji: '🏟️' },
+      { to: '/algo-rankings', label: 'Power Rankings+', emoji: '⚡' },
+      { to: '/race-chart', label: 'Season Race', emoji: '🏎️' },
+      { to: '/rivalries', label: 'Rivalry Index', emoji: '⚔️' },
+      { to: '/playoffs', label: 'Playoff Predictor', emoji: '🔮' },
     ],
   },
   {
     label: 'Racers',
-    emoji: '🏎️',
     icon: '/icons/nav/racers.png',
     items: [
-      { to: '/members', label: 'Active Racers', emoji: '🏁' },
-      { to: '/departed', label: 'Departed', emoji: '🪦' },
+      { to: '/members', label: 'Active Racers', icon: '/icons/active-racers.svg' },
+      { to: '/departed', label: 'Departed', icon: '/icons/departed.svg' },
     ],
   },
   {
     label: 'League Intel',
-    emoji: '🔍',
     icon: '/icons/nav/league-intel.png',
     items: [
-      { to: '/schedule', label: 'Schedule', emoji: '📅' },
-      { to: '/rosters', label: 'Rosters', emoji: '📋' },
-      { to: '/powerups', label: 'Power-Ups', emoji: '🎮' },
-      { to: '/draft', label: 'Draft', emoji: '🎯' },
-      { to: '/bylaws', label: 'Bylaws', emoji: '📖' },
+      { to: '/schedule', label: 'Schedule', icon: '/icons/schedule.svg' },
+      { to: '/rosters', label: 'Rosters', icon: '/icons/rosters.svg' },
+      { to: '/powerups', label: 'Power-Ups', icon: '/icons/power-ups.svg' },
+      { to: '/draft', label: 'Draft', icon: '/icons/draft.svg' },
+      { to: '/bylaws', label: 'Bylaws', icon: '/icons/bylaws.svg' },
       // Admin entry injected dynamically for admins only
     ],
   },
   {
     label: 'Getting Started',
-    emoji: '🚀',
     icon: '/icons/nav/getting-started.png',
     items: [
-      { to: '/welcome', label: 'Getting Started', emoji: '🚀' },
+      { to: '/welcome', label: 'Getting Started', icon: '/icons/getting-started.svg' },
     ],
   },
 ];
@@ -100,7 +90,7 @@ function useNavGroups() {
       if (group.label !== 'League Intel') return group;
       return {
         ...group,
-        items: [...group.items, { to: '/week-summary', label: 'Week Summary', emoji: '📊' }, { to: '/commish-guide', label: 'Commish Guide', emoji: '👑', icon: '/icons/nav/commissioner.png' }, { to: '/admin', label: 'Admin', emoji: '⚙️', icon: '/icons/nav/commissioner.png' }],
+        items: [...group.items, { to: '/week-summary', label: 'Week Summary', icon: '/icons/week-summary.svg' }, { to: '/commish-guide', label: 'Commish Guide', icon: '/icons/commish-guide.svg' }, { to: '/admin', label: 'Admin', icon: '/icons/admin.svg' }],
       };
     });
   }, [isAdmin]);

@@ -1,7 +1,8 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { api } from '../hooks/useApi';
 import { usePlayerDB } from '../hooks/usePlayerDB';
 import { OWNERS, LEAGUES, LEAGUE_META, POWER_UPS, TIER_CONFIG, CHARACTER_THEMES, REG_SEASON_POINTS } from '../data/leagueConfig';
+import HighlightPlayer from '../components/HighlightPlayer';
 
 // ─── Active owners (exclude departed) ───
 const ACTIVE_OWNER_IDS = Object.keys(OWNERS).filter(id =>
@@ -693,6 +694,121 @@ export default function PostWeekSummary({ sleeper }) {
       .map((t, i) => ({ ...t, place: i + 1 }));
   }, [weekStandings]);
 
+  // ─── Build highlight reel chapters from matchup data ───
+  const highlightItems = useMemo(() => {
+    if (!Object.keys(matchupsByLeague).length) return [];
+    const allPairs = [];
+    for (const [lk, data] of Object.entries(matchupsByLeague)) {
+      const groups = {};
+      (data.matchups || []).forEach(m => {
+        if (m.matchup_id == null) return;
+        if (!groups[m.matchup_id]) groups[m.matchup_id] = [];
+        groups[m.matchup_id].push(m);
+      });
+      Object.values(groups).forEach(pair => {
+        if (pair.length !== 2) return;
+        const [a, b] = pair.sort((x, y) => (y.points || 0) - (x.points || 0));
+        const ownerA = data.rosterToOwner?.[a.roster_id];
+        const ownerB = data.rosterToOwner?.[b.roster_id];
+        allPairs.push({
+          league: lk,
+          winner: ownerA?.character || `Roster ${a.roster_id}`,
+          loser: ownerB?.character || `Roster ${b.roster_id}`,
+          winPts: a.points || 0,
+          losePts: b.points || 0,
+          margin: (a.points || 0) - (b.points || 0),
+          total: (a.points || 0) + (b.points || 0),
+          matchId: `${lk}-${a.matchup_id}`,
+        });
+      });
+    }
+    if (!allPairs.length) return [];
+
+    const items = [];
+
+    // 1. Highest scorer
+    const topScorer = [...allPairs].sort((a, b) => b.winPts - a.winPts)[0];
+    if (topScorer) {
+      items.push({
+        title: 'Top Speed',
+        description: `${topScorer.winner} dominated in ${leagueName(topScorer.league)}`,
+        value: topScorer.winPts.toFixed(2),
+        unit: 'points',
+        matchId: topScorer.matchId,
+      });
+    }
+
+    // 2. Closest game
+    const closest = [...allPairs].sort((a, b) => a.margin - b.margin)[0];
+    if (closest && closest.margin < 20) {
+      items.push({
+        title: 'Photo Finish',
+        description: `${closest.winner} edged ${closest.loser} in ${leagueName(closest.league)}`,
+        value: closest.margin.toFixed(2),
+        unit: 'point margin',
+        matchId: closest.matchId,
+      });
+    }
+
+    // 3. Biggest blowout
+    const blowout = [...allPairs].sort((a, b) => b.margin - a.margin)[0];
+    if (blowout && blowout !== closest) {
+      items.push({
+        title: 'Blue Shell',
+        description: `${blowout.winner} crushed ${blowout.loser} in ${leagueName(blowout.league)}`,
+        value: blowout.margin.toFixed(2),
+        unit: 'point gap',
+        matchId: blowout.matchId,
+      });
+    }
+
+    // 4. Highest combined score
+    const highTotal = [...allPairs].sort((a, b) => b.total - a.total)[0];
+    if (highTotal && !items.find(i => i.matchId === highTotal.matchId)) {
+      items.push({
+        title: 'Shootout',
+        description: `${highTotal.winner} vs ${highTotal.loser} in ${leagueName(highTotal.league)}`,
+        value: highTotal.total.toFixed(2),
+        unit: 'combined',
+        matchId: highTotal.matchId,
+      });
+    }
+
+    // 5. Lowest winning score (upset potential)
+    const lowWin = [...allPairs].sort((a, b) => a.winPts - b.winPts)[0];
+    if (lowWin && !items.find(i => i.matchId === lowWin.matchId)) {
+      items.push({
+        title: 'Banana Peel',
+        description: `${lowWin.winner} scraped by in ${leagueName(lowWin.league)}`,
+        value: lowWin.winPts.toFixed(2),
+        unit: 'winning score',
+        matchId: lowWin.matchId,
+      });
+    }
+
+    // 6. Fill to 6 with remaining unique matchups
+    const used = new Set(items.map(i => i.matchId));
+    const remaining = allPairs.filter(p => !used.has(p.matchId)).sort((a, b) => b.winPts - a.winPts);
+    for (const p of remaining) {
+      if (items.length >= 6) break;
+      items.push({
+        title: `${leagueName(p.league)} Lap`,
+        description: `${p.winner} beat ${p.loser}`,
+        value: `${p.winPts.toFixed(0)}-${p.losePts.toFixed(0)}`,
+        unit: '',
+        matchId: p.matchId,
+      });
+    }
+
+    return items;
+  }, [matchupsByLeague]);
+
+  // Scroll to matchup section on highlight select
+  const matchupSectionRef = useRef(null);
+  const handleHighlightSelect = useCallback((detail) => {
+    matchupSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
   // ─── PDF Download ───
   // Strategy: clone content off-screen, apply light theme via inline styles,
   // capture each section separately to avoid canvas height limits, then paginate.
@@ -915,6 +1031,16 @@ export default function PostWeekSummary({ sleeper }) {
 
         {!loading && week && (
           <>
+            {/* ─── HIGHLIGHT REEL ─── */}
+            {highlightItems.length > 0 && (
+              <Section title={`Week ${week} Highlights`} emoji="🎬">
+                <HighlightPlayer
+                  items={highlightItems}
+                  onSelect={handleHighlightSelect}
+                />
+              </Section>
+            )}
+
             {/* ─── 1. SCORE ADJUSTMENTS (the key deliverable) ─── */}
             <Section title="Score Adjustments" emoji="🎯">
               <p className="text-xs text-gray-500 mb-3 print:text-gray-500">
@@ -940,6 +1066,7 @@ export default function PostWeekSummary({ sleeper }) {
             )}
 
             {/* ─── 2. MATCHUP RESULTS ─── */}
+            <div ref={matchupSectionRef}>
             <Section title="Matchup Results" emoji="🏁">
               {Object.keys(matchupsByLeague).length > 0 ? (
                 Object.entries(matchupsByLeague).map(([lk, data]) => (
@@ -954,6 +1081,7 @@ export default function PostWeekSummary({ sleeper }) {
                 <p className="text-gray-500 text-sm">No matchup data available for Week {week}.</p>
               )}
             </Section>
+            </div>
 
             {/* ─── 3. RESOLUTION ORDER ─── */}
             <Section title="Resolution Order" emoji="🎲">

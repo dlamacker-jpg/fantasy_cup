@@ -233,11 +233,11 @@ function computeTeamTiers(sortedStandings) {
 }
 
 const TIER_META = {
-  elite: { label: 'Legends', color: 'text-yellow-400', bg: 'bg-yellow-500/10', border: 'border-yellow-500/30', emoji: '🏆' },
-  contender: { label: 'Contenders', color: 'text-blue-400', bg: 'bg-blue-500/10', border: 'border-blue-500/30', emoji: '⚔️' },
-  mid: { label: 'Mid-Tier', color: 'text-gray-300', bg: 'bg-gray-500/10', border: 'border-gray-500/30', emoji: '😐' },
-  struggling: { label: 'Get On The Stick', color: 'text-orange-400', bg: 'bg-orange-500/10', border: 'border-orange-500/30', emoji: '😬' },
-  dumpster: { label: 'Dumpster Fire', color: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/30', emoji: '🔥' },
+  elite: { label: 'Legends', color: 'text-yellow-400', bg: 'bg-yellow-500/10', border: 'border-yellow-500/30', emoji: '🏆', icon: '/icons/legends.svg' },
+  contender: { label: 'Contenders', color: 'text-blue-400', bg: 'bg-blue-500/10', border: 'border-blue-500/30', emoji: '⚔️', icon: '/icons/contenders.svg' },
+  mid: { label: 'Mid-Tier', color: 'text-gray-300', bg: 'bg-gray-500/10', border: 'border-gray-500/30', emoji: '😐', icon: '/icons/mid-tier.svg' },
+  struggling: { label: 'Get On The Stick', color: 'text-orange-400', bg: 'bg-orange-500/10', border: 'border-orange-500/30', emoji: '😬', icon: '/icons/get-on-the-stick.svg' },
+  dumpster: { label: 'Dumpster Fire', color: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/30', emoji: '🔥', icon: '/icons/dumpster-fire.svg' },
 };
 
 // ────────────────────────────────────────────
@@ -256,6 +256,14 @@ export function computeCupAnalytics(cupData) {
   const luckAnalysis = computeLuckAnalysis(allMatchups, rosterToOwner, playoffWeekStart);
   const notableMatchups = computeNotableMatchups(allMatchups, rosterToOwner, playoffWeekStart);
 
+  // Build lookup from official Sleeper standings (includes power-up adjustments)
+  const officialRecords = {};
+  if (standings) {
+    standings.forEach(t => {
+      officialRecords[t.ownerId] = { wins: t.wins || 0, losses: t.losses || 0 };
+    });
+  }
+
   // Build full standings with analytics
   const enrichedStandings = Object.keys(ownerWeeks).map(ownerId => {
     const weeks = ownerWeeks[ownerId] || [];
@@ -264,8 +272,10 @@ export function computeCupAnalytics(cupData) {
     const median = medianRecords[ownerId] || { wins: 0, losses: 0 };
     const luck = luckAnalysis[ownerId] || { luckyWins: 0, unluckyLosses: 0 };
 
-    const wins = weeks.filter(w => w.won).length;
-    const losses = weeks.filter(w => w.lost).length;
+    // Use official Sleeper W/L (power-up aware) instead of computing from matchup scores
+    const official = officialRecords[ownerId];
+    const wins = official ? official.wins : weeks.filter(w => w.won).length;
+    const losses = official ? official.losses : weeks.filter(w => w.lost).length;
     const totalPF = weeks.reduce((s, w) => s + w.points, 0);
     const totalPA = weeks.reduce((s, w) => s + w.opponentPoints, 0);
     const gamesPlayed = weeks.length;

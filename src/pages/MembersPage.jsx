@@ -1,112 +1,7 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { CHARACTER_THEMES } from '../data/leagueConfig';
-import { ACTIVE_RACERS } from '../data/racerProfiles';
-import CharacterBadge from '../components/CharacterBadge';
-
-// ─── Sub-components ───
-
-function StatBox({ label, value, icon }) {
-  return (
-    <div className="bg-mk-darker/60 rounded-lg p-3 text-center">
-      <span className="text-lg block mb-1">{icon}</span>
-      <p className="font-display text-[10px] text-gray-500 uppercase tracking-wider">{label}</p>
-      <p className="text-white font-bold text-sm mt-1">{value}</p>
-    </div>
-  );
-}
-
-function MemberCard({ member }) {
-  const theme = CHARACTER_THEMES[member.character] || {};
-  const tw = member.careerRecord.wins;
-  const tl = member.careerRecord.losses;
-  const winPct = (tw + tl) > 0 ? ((tw / (tw + tl)) * 100).toFixed(0) : '—';
-  const isRookie = tw === 0 && tl === 0;
-
-  return (
-    <Link
-      to={`/racer/${member.slug}`}
-      className="block relative rounded-2xl border overflow-hidden transition-all duration-300 hover:-translate-y-1 group cursor-pointer"
-      style={{
-        borderColor: `${theme.primary}44`,
-        background: `linear-gradient(135deg, ${theme.primary}11, ${theme.secondary}08)`,
-      }}
-    >
-      {/* Superlative badge */}
-      {member.superlative && (
-        <div className="absolute top-3 right-3 z-10">
-          <span
-            className="text-[9px] font-display uppercase tracking-wider px-2 py-1 rounded-full"
-            style={{ background: `${theme.primary}22`, color: theme.primary, border: `1px solid ${theme.primary}44` }}
-          >
-            {member.superlative}
-          </span>
-        </div>
-      )}
-
-      {/* Rookie badge */}
-      {isRookie && (
-        <div
-          className="absolute top-4 -left-6 -rotate-45 px-8 py-0.5 text-[8px] font-display uppercase tracking-widest z-10"
-          style={{ background: theme.primary, color: '#fff' }}
-        >
-          ROOKIE
-        </div>
-      )}
-
-      <div className="p-6">
-        {/* Header */}
-        <div className="flex items-center gap-4 mb-4 pr-16">
-          <CharacterBadge character={member.character} size="xl" />
-          <div>
-            <h3 className="font-display text-sm sm:text-base text-white group-hover:text-mk-blue transition-colors">
-              {member.character}
-            </h3>
-            <p className="text-gray-400 text-sm font-body">{member.name}</p>
-            <p className="text-xs font-body mt-0.5" style={{ color: `${theme.primary}cc` }}>
-              {member.tagline}
-            </p>
-          </div>
-        </div>
-
-        {/* Bio */}
-        <p className="text-sm text-gray-300 font-body leading-relaxed mb-4 line-clamp-2">
-          {member.bio}
-        </p>
-
-        {/* Quick stats */}
-        <div className="grid grid-cols-3 gap-2 mb-4">
-          <StatBox label="Career Record" value={isRookie ? 'TBD' : `${tw}-${tl}`} icon="📊" />
-          <StatBox label="Win %" value={isRookie ? '—' : `${winPct}%`} icon="📈" />
-          <StatBox label="Total Pts" value={isRookie ? '—' : member.totalPoints} icon="🔢" />
-        </div>
-
-        <div className="grid grid-cols-3 gap-2 mb-4">
-          <StatBox label="Seasons" value={isRookie ? 'Rookie' : member.seasonsPlayed} icon="📅" />
-          <StatBox label="Best League" value={member.bestFinish} icon="🏅" />
-          <StatBox label="Worst League" value={member.worstFinish} icon="🍌" />
-        </div>
-
-        {/* Season breakdown */}
-        <div className="bg-mk-darker/60 rounded-lg px-3 py-2 mb-4 text-center">
-          <p className="text-[10px] text-gray-500 font-display uppercase">Season Split</p>
-          <p className="text-xs text-gray-300 font-body mt-1">{member.seasonBreakdown}</p>
-        </div>
-
-        {/* View profile link */}
-        <div className="text-center">
-          <span
-            className="inline-flex items-center gap-2 text-xs font-display transition-colors"
-            style={{ color: theme.primary }}
-          >
-            VIEW FULL PROFILE
-            <span className="group-hover:translate-x-1 transition-transform">{'>'}</span>
-          </span>
-        </div>
-      </div>
-    </Link>
-  );
-}
+import { CHARACTER_THEMES, CHARACTER_IMAGES } from '../data/leagueConfig';
+import { ACTIVE_RACERS, getDynamicCareerRecord } from '../data/racerProfiles';
 
 // ─── Sort Options ───
 const SORT_OPTIONS = [
@@ -138,76 +33,178 @@ function sortMembers(members, sortKey) {
   });
 }
 
-// ─── Main Component ───
-
-export default function MembersPage() {
-  const [sortKey, setSortKey] = useState('winPct');
-  const sorted = sortMembers(ACTIVE_RACERS, sortKey);
+// ─── Racer Card ───
+function RacerCard({ member }) {
+  const theme = CHARACTER_THEMES[member.character] || { primary: '#347fd3' };
+  const avatarUrl = CHARACTER_IMAGES[member.character] || '/characters/mario.webp';
+  const tw = member.careerRecord.wins;
+  const tl = member.careerRecord.losses;
+  const winPct = (tw + tl) > 0 ? Math.round((tw / (tw + tl)) * 100) : null;
+  const isRookie = tw === 0 && tl === 0;
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="text-center py-8">
-        <span className="text-5xl block mb-3">🏎️</span>
-        <h1 className="font-display text-lg sm:text-xl md:text-2xl text-white mb-2">
-          ACTIVE RACERS
-        </h1>
-        <div className="rainbow-road h-1 w-48 mx-auto mb-3 rounded-full" />
-        <p className="text-gray-400 text-sm font-body max-w-lg mx-auto">
-          The 12 managers currently competing for the Mario Kart Fantasy Cup.
-          Click any racer to see their full profile.
-        </p>
-      </div>
+    <Link
+      to={`/racer/${member.slug}`}
+      className="card block relative overflow-hidden border border-[#46517a] rounded-[16px] transition-all duration-200 hover:-translate-y-1 hover:border-[#f5bf52] group no-underline"
+      style={{
+        background: 'linear-gradient(155deg, #24203e, #11182b 56%, #12182c)',
+        boxShadow: '0 16px 40px rgba(0,0,0,.3)',
+        '--accent': theme.primary,
+      }}
+    >
+      {/* Top accent bar */}
+      <div className="h-[5px]" style={{ background: `linear-gradient(90deg, ${theme.primary}, #6653df, #1cc3ff)` }} />
 
-      {/* Sort controls */}
-      <div className="flex items-center justify-center gap-2 flex-wrap">
-        <span className="text-xs text-gray-500 font-display">SORT BY:</span>
-        {SORT_OPTIONS.map((opt) => (
-          <button
-            key={opt.key}
-            onClick={() => setSortKey(opt.key)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-display transition-all ${
-              sortKey === opt.key
-                ? 'bg-mk-blue text-white shadow-lg shadow-mk-blue/30'
-                : 'text-gray-400 hover:text-white hover:bg-white/10'
-            }`}
+      <div className="p-[22px]">
+        {/* Identity row */}
+        <div className="flex gap-4 items-center min-h-[85px]">
+          <div
+            className="w-[78px] h-[78px] shrink-0 rounded-[16px] border-2 border-white/[.27] overflow-hidden grid place-items-center"
+            style={{ background: `linear-gradient(145deg, ${theme.primary}, #202849)`, boxShadow: 'inset 0 0 30px rgba(0,0,0,.35)' }}
           >
-            {opt.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Member cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-5xl mx-auto">
-        {sorted.map((member) => (
-          <MemberCard key={member.ownerId} member={member} />
-        ))}
-      </div>
-
-      {/* League-wide stats */}
-      <div className="max-w-3xl mx-auto">
-        <div className="bg-mk-dark/60 rounded-xl border border-white/10 p-5">
-          <h3 className="font-display text-xs text-mk-gold mb-4 text-center">LEAGUE-WIDE CAREER STATS</h3>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
-            <div>
-              <p className="text-2xl font-bold text-white">12</p>
-              <p className="text-[10px] text-gray-500 font-display uppercase">Active Racers</p>
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-white">3</p>
-              <p className="text-[10px] text-gray-500 font-display uppercase">Seasons</p>
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-white">59.5%</p>
-              <p className="text-[10px] text-gray-500 font-display uppercase">Best Career Win %</p>
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-white">30-12</p>
-              <p className="text-[10px] text-gray-500 font-display uppercase">Best Single Season</p>
+            <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
+          </div>
+          <div className="min-w-0">
+            <h2 className="font-display text-[28px] leading-tight text-white m-0 tracking-tight">{member.character}</h2>
+            <p className="text-[#a9b5cf] text-[12px] m-0">{member.name}</p>
+            <div className="text-[11px] font-extrabold tracking-[.08em] uppercase mt-0.5" style={{ color: theme.primary }}>
+              {member.tagline}
             </div>
           </div>
         </div>
+
+        {/* Tag */}
+        {member.superlative && (
+          <span
+            className="inline-block mt-4 mb-2.5 px-2 py-[5px] rounded-[5px] text-[10px] font-extrabold tracking-[.08em] uppercase border"
+            style={{ color: theme.primary, borderColor: `color-mix(in srgb, ${theme.primary}, transparent 50%)` }}
+          >
+            {member.superlative}
+          </span>
+        )}
+
+        {/* Bio */}
+        <p className="text-[#d5dbed] text-[12px] leading-relaxed min-h-[55px] mt-1">
+          {member.bio}
+        </p>
+
+        {/* Metrics */}
+        <div className="grid grid-cols-3 gap-[7px] mt-[13px]">
+          <div className="bg-[#0b1225]/70 border border-white/[.08] rounded-lg p-3 text-center">
+            <b className="block font-display text-[20px] text-white">{isRookie ? 'TBD' : `${tw}–${tl}`}</b>
+            <span className="text-[9px] text-[#94a2c0] uppercase tracking-[.08em]">Career record</span>
+          </div>
+          <div className="bg-[#0b1225]/70 border border-white/[.08] rounded-lg p-3 text-center">
+            <b className="block font-display text-[20px] text-white">{winPct !== null ? `${winPct}%` : '—'}</b>
+            <span className="text-[9px] text-[#94a2c0] uppercase tracking-[.08em]">Win rate</span>
+          </div>
+          <div className="bg-[#0b1225]/70 border border-white/[.08] rounded-lg p-3 text-center">
+            <b className="block font-display text-[20px] text-white">{isRookie ? '—' : member.totalPoints}</b>
+            <span className="text-[9px] text-[#94a2c0] uppercase tracking-[.08em]">Total points</span>
+          </div>
+        </div>
       </div>
+
+      {/* Footer */}
+      <div className="px-[22px] py-[14px] border-t border-white/[.08] flex justify-between text-[#ffd052] font-display text-[13px] font-extrabold tracking-[.09em] uppercase" style={{ background: '#090f20a8' }}>
+        <span>View driver profile</span>
+        <span className="group-hover:translate-x-1 transition-transform">↗</span>
+      </div>
+    </Link>
+  );
+}
+
+// ─── Main Component ───
+export default function MembersPage({ sleeper }) {
+  const [sortKey, setSortKey] = useState('winPct');
+  const [search, setSearch] = useState('');
+
+  // Enrich racers with dynamic career records from Sleeper
+  const enrichedRacers = useMemo(() => {
+    const lb = sleeper?.data?.leaderboard;
+    return ACTIVE_RACERS.map(r => ({
+      ...r,
+      careerRecord: getDynamicCareerRecord(r.ownerId, lb),
+    }));
+  }, [sleeper?.data?.leaderboard]);
+
+  const q = search.toLowerCase().trim();
+  const filtered = q
+    ? enrichedRacers.filter(r => `${r.character} ${r.name}`.toLowerCase().includes(q))
+    : enrichedRacers;
+
+  const sorted = sortMembers(filtered, sortKey);
+
+  return (
+    <div className="space-y-0 max-w-[1200px] mx-auto">
+      {/* ─── Hero (illustrated paddock background) ─── */}
+      <section
+        className="rounded-[19px] border border-[#49659a] overflow-hidden flex items-end"
+        style={{
+          background: "linear-gradient(180deg, #080d1f33, #080d1fc7 74%, #090d20), url(/racers/paddock.webp) center 48% / cover no-repeat",
+          minHeight: '340px',
+          boxShadow: '0 20px 50px rgba(0,0,0,.44)',
+        }}
+      >
+        <div className="w-full max-w-[1200px] mx-auto px-6 sm:px-8 pb-9 pt-24" style={{ textShadow: '0 2px 12px #000' }}>
+          <p className="text-[12px] text-[#54c9ff] font-extrabold tracking-[.25em] uppercase mb-2">
+            The Starting Grid / Season 2026
+          </p>
+          <h1 className="font-display text-[clamp(44px,6vw,76px)] leading-[.95] tracking-[.025em] text-white uppercase mb-2">
+            Meet the Racers
+          </h1>
+          <p className="text-[#d4dcf2] max-w-[650px] leading-relaxed">
+            Every manager has a story. Explore career records, season swings and the drivers behind the cup.
+          </p>
+        </div>
+      </section>
+
+      {/* ─── Toolbar ─── */}
+      <div className="flex items-center gap-4 flex-wrap mt-5 mb-6 px-1">
+        <input
+          type="search"
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          placeholder="Search racer or manager…"
+          className="border border-[#3c4669] rounded-[9px] px-4 py-[13px] text-sm text-white min-w-[245px] flex-1 focus:outline-none focus:border-[#53c9ff]"
+          style={{ background: '#171e36' }}
+        />
+        <div className="flex gap-[5px] flex-wrap p-[5px] rounded-[11px] border border-[#303956]" style={{ background: '#131a31' }}>
+          {SORT_OPTIONS.map(opt => (
+            <button
+              key={opt.key}
+              onClick={() => setSortKey(opt.key)}
+              className={`border-0 px-3 py-[9px] rounded-[7px] text-[12px] font-bold transition ${
+                sortKey === opt.key
+                  ? 'bg-[#238fcb] text-white shadow-[0_2px_12px_rgba(28,156,231,0.4)]'
+                  : 'bg-transparent text-[#aeb9d4] hover:text-white'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+        <span className="text-[12px] text-[#8d9bbd]">{sorted.length} racers shown</span>
+      </div>
+
+      {/* ─── Card Grid ─── */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-[18px]">
+        {sorted.map(member => (
+          <RacerCard key={member.ownerId} member={member} />
+        ))}
+      </div>
+
+      {/* Empty state */}
+      {sorted.length === 0 && (
+        <div className="p-8 border border-dashed border-[#405074] rounded-[13px] text-center text-[#adb9d4] mt-4">
+          No racers match your search.
+        </div>
+      )}
+
+      {/* Footnote */}
+      <p className="text-[11px] text-[#8492b1] mt-7 px-1">
+        Career records sourced from Sleeper API across all seasons. Click any card to view the full driver profile.
+      </p>
     </div>
   );
 }

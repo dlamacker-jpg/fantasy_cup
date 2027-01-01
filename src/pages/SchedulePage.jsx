@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { LEAGUES, LEAGUE_META } from '../data/leagueConfig';
+import { LEAGUES, LEAGUE_META, CHARACTER_IMAGES, CHARACTER_THEMES } from '../data/leagueConfig';
 import { useSeason } from '../hooks/SeasonContext';
 import CharacterBadge from '../components/CharacterBadge';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -28,90 +28,87 @@ function parseMatchups(weekData, rosterToOwner) {
     });
 }
 
-// ─── Single matchup card ───
-function MatchupCard({ home, away, played }) {
+// ─── Single matchup race card ───
+function RaceCard({ home, away, played, matchIndex }) {
   const homeWon = played && home.points > away.points;
   const awayWon = played && away.points > home.points;
+  const homeTheme = CHARACTER_THEMES[home.character] || { primary: '#347fd3' };
+  const awayTheme = CHARACTER_THEMES[away.character] || { primary: '#347fd3' };
+  const margin = played ? Math.abs(home.points - away.points).toFixed(1) : null;
 
-  return (
-    <div className="bg-mk-darker/60 rounded-xl border border-white/5 overflow-hidden hover:border-white/10 transition">
-      <div className={`flex items-center gap-2 px-3 py-2 ${homeWon ? 'bg-green-500/5' : ''}`}>
-        <CharacterBadge character={home.character || '?'} size="xs" />
-        <span className={`flex-1 text-xs font-semibold truncate ${homeWon ? 'text-green-400' : 'text-white'}`}>
-          {home.character || 'Unknown'}
-        </span>
+  const Lane = ({ team, isWinner, theme }) => {
+    const avatarUrl = CHARACTER_IMAGES[team.character] || '/characters/mario.webp';
+    return (
+      <div className={`flex justify-between items-center px-4 py-[14px] gap-2 ${
+        isWinner ? 'bg-gradient-to-r from-[#26b582]/20 to-transparent' : ''
+      }`}>
+        <div className="flex items-center gap-3 min-w-0">
+          <div
+            className="w-[38px] h-[38px] rounded-full overflow-hidden shrink-0 border-2"
+            style={{ borderColor: `${theme.primary}66`, background: `linear-gradient(145deg, ${theme.primary}, #202849)` }}
+          >
+            <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
+          </div>
+          <div className="min-w-0">
+            <span className="font-extrabold text-[14px] text-white block truncate">{team.character || 'Unknown'}</span>
+            <small className="text-[10px] text-[#a3b0cc] block mt-0.5">{team.ownerName || 'Racer'}</small>
+          </div>
+        </div>
         {played ? (
-          <span className={`text-xs font-bold tabular-nums ${homeWon ? 'text-green-400' : 'text-gray-400'}`}>
-            {home.points.toFixed(2)}
+          <span className={`font-display text-[26px] whitespace-nowrap tabular-nums ${isWinner ? 'text-[#5be5a7]' : 'text-white/70'}`}>
+            {team.points.toFixed(2)}
           </span>
         ) : (
-          <span className="text-gray-600 text-[10px]">—</span>
+          <span className="text-gray-600 text-sm font-display">TBD</span>
         )}
       </div>
-      <div className="border-t border-white/5" />
-      <div className={`flex items-center gap-2 px-3 py-2 ${awayWon ? 'bg-green-500/5' : ''}`}>
-        <CharacterBadge character={away.character || '?'} size="xs" />
-        <span className={`flex-1 text-xs font-semibold truncate ${awayWon ? 'text-green-400' : 'text-white'}`}>
-          {away.character || 'Unknown'}
-        </span>
-        {played ? (
-          <span className={`text-xs font-bold tabular-nums ${awayWon ? 'text-green-400' : 'text-gray-400'}`}>
-            {away.points.toFixed(2)}
-          </span>
-        ) : (
-          <span className="text-gray-600 text-[10px]">—</span>
-        )}
-      </div>
-    </div>
-  );
-}
+    );
+  };
 
-// ─── Week section ───
-function WeekSection({ week, matchups, isPlayoff, isCurrent }) {
   return (
-    <div className={`rounded-2xl border p-3 sm:p-4 ${
-      isCurrent ? 'border-mk-blue/40 bg-mk-blue/5' :
-      isPlayoff ? 'border-purple-500/20 bg-purple-500/5' :
-      'border-white/5 bg-mk-dark/40'
-    }`}>
-      <div className="flex items-center gap-2 mb-3">
-        <h4 className="font-display text-xs uppercase tracking-wide text-white">
-          Week {week}
-        </h4>
-        {isCurrent && (
-          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-mk-blue/20 text-mk-blue border border-mk-blue/30">
-            CURRENT
-          </span>
-        )}
-        {isPlayoff && (
-          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-purple-500/20 text-purple-400 border border-purple-500/30">
-            PLAYOFFS
-          </span>
-        )}
+    <article
+      className="border border-[#435176] rounded-[14px] overflow-hidden hover:border-[#6882b3] transition-colors relative"
+      style={{ background: 'linear-gradient(140deg, #1e2545, #11182c)', boxShadow: '0 8px 24px rgba(0,0,0,.25)' }}
+    >
+      {/* Top accent — blend of both team colors */}
+      <div className="h-[4px] flex">
+        <div className="flex-1" style={{ background: homeTheme.primary }} />
+        <div className="flex-1" style={{ background: awayTheme.primary }} />
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-        {matchups.map((m, i) => (
-          <MatchupCard key={i} {...m} />
-        ))}
+
+      {/* Match number badge */}
+      <div className="absolute top-[8px] right-[10px] text-[9px] font-bold text-[#6b7ea6] tracking-wider">
+        RACE {matchIndex + 1}
       </div>
-    </div>
+
+      <Lane team={home} isWinner={homeWon} theme={homeTheme} />
+
+      {/* VS divider */}
+      <div className="flex items-center px-4 gap-2">
+        <div className="flex-1 h-px bg-white/[.08]" />
+        <span className="text-[9px] font-extrabold text-[#5a6d94] tracking-[.15em] uppercase">
+          {played ? (margin !== '0.0' ? `Δ ${margin}` : 'TIE') : 'VS'}
+        </span>
+        <div className="flex-1 h-px bg-white/[.08]" />
+      </div>
+
+      <Lane team={away} isWinner={awayWon} theme={awayTheme} />
+    </article>
   );
 }
 
 export default function SchedulePage({ sleeper }) {
   const { season } = useSeason();
   const [activeCup, setActiveCup] = useState('mushroom');
-  const [viewMode, setViewMode] = useState('all');
+  const [viewMode, setViewMode] = useState('current');
   const [selectedOwner, setSelectedOwner] = useState('');
 
-  // Safely extract cup data (may be null during season transition)
   const cupInfo = sleeper.data?.cupData?.[activeCup];
   const allMatchups = cupInfo?.allMatchups || {};
   const rosterToOwner = cupInfo?.rosterToOwner || {};
   const playoffWeekStart = cupInfo?.playoffWeekStart || 15;
   const lastWeek = cupInfo?.lastWeek || 0;
 
-  // ALL hooks run unconditionally (React rules-of-hooks)
   const owners = useMemo(() => {
     const ownerMap = {};
     Object.values(rosterToOwner).forEach(info => {
@@ -143,7 +140,13 @@ export default function SchedulePage({ sleeper }) {
   const filteredWeeks = useMemo(() => {
     let filtered = weeks;
     if (viewMode === 'current') {
-      filtered = weeks.filter(w => w.week >= currentWeek - 1 && w.week <= currentWeek + 1);
+      filtered = weeks.filter(w => w.week === currentWeek);
+    } else if (viewMode !== 'all') {
+      // Individual week selected
+      const weekNum = parseInt(viewMode, 10);
+      if (!isNaN(weekNum)) {
+        filtered = weeks.filter(w => w.week === weekNum);
+      }
     }
     if (selectedOwner) {
       filtered = filtered.map(w => ({
@@ -176,109 +179,152 @@ export default function SchedulePage({ sleeper }) {
     return { wins, losses, ties, pf, pa };
   }, [selectedOwner, weeks]);
 
-  // AFTER all hooks — safe to do early returns
+  // Week buttons for quick navigation
+  const weekButtons = useMemo(() => {
+    const btns = [
+      { id: 'all', label: 'All weeks' },
+      { id: 'current', label: '⚡ Current' },
+    ];
+    for (let w = 1; w <= lastWeek; w++) {
+      btns.push({ id: String(w), label: `${w}`, isCurrent: w === currentWeek });
+    }
+    return btns;
+  }, [lastWeek, currentWeek]);
+
   if (sleeper.loading || !sleeper.data) return <LoadingSpinner message="Loading schedule..." />;
   if (!cupInfo) return <div className="text-center py-20 text-gray-400">No schedule data available.</div>;
 
   return (
-    <div>
-      {/* Header */}
-      <div className="text-center mb-6">
-        <span className="text-5xl mb-3 block">📅</span>
-        <h2 className="font-display text-xl md:text-2xl text-white mb-1">{season} SCHEDULE</h2>
-        <p className="text-gray-400 text-sm font-body">Weekly matchups across all three cups</p>
-      </div>
+    <div className="space-y-0 max-w-[1200px] mx-auto">
+      {/* ─── Hero (illustrated paddock background) ─── */}
+      <section
+        className="rounded-[19px] border border-[#49659a] overflow-hidden flex items-end"
+        style={{
+          background: "linear-gradient(180deg, #080d1f40, #080d1fe8), url(/racers/paddock.webp) center 45% / cover no-repeat",
+          minHeight: '300px',
+          boxShadow: '0 20px 50px rgba(0,0,0,.44)',
+        }}
+      >
+        <div className="w-full max-w-[1200px] mx-auto px-6 sm:px-8 pb-8 pt-20" style={{ textShadow: '0 2px 12px #000' }}>
+          <p className="text-[12px] text-[#5bccff] font-extrabold tracking-[.23em] uppercase mb-2">
+            Race Calendar / {season} Season
+          </p>
+          <h1 className="font-display text-[clamp(42px,6vw,72px)] leading-none tracking-[.025em] text-white uppercase mb-2">
+            The Race Schedule
+          </h1>
+          <p className="text-[#d2d9ec] text-[14px]">Every cup. Every head-to-head. Every week on the grid.</p>
+        </div>
+      </section>
 
-      {/* Cup Tabs */}
-      <div className="flex gap-2 mb-4 overflow-x-auto pb-1 justify-start sm:justify-center">
-        {Object.entries(LEAGUE_META).map(([key, c]) => (
-          <button key={key} onClick={() => setActiveCup(key)}
-            className={`px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap active:scale-95 shrink-0 ${
-              activeCup === key
-                ? 'bg-white/10 text-white border border-white/20 shadow-lg'
-                : 'text-gray-400 hover:text-white hover:bg-white/5'
-            }`}>
-            {c.emoji} <span className="hidden sm:inline">{c.name}</span><span className="sm:hidden">{c.name.split(' ')[0]}</span>
-          </button>
-        ))}
-      </div>
-
-      {/* Filters row */}
-      <div className="flex flex-wrap items-center gap-2 mb-4 bg-mk-dark/60 rounded-xl border border-white/5 p-3">
-        <div className="inline-flex rounded-lg bg-mk-darker/60 border border-white/5 p-0.5">
-          {[
-            { key: 'all', label: 'All Weeks' },
-            { key: 'current', label: 'This Week' },
-          ].map(v => (
-            <button key={v.key} onClick={() => setViewMode(v.key)}
-              className={`px-3 py-1.5 rounded-md text-[10px] sm:text-xs font-bold transition ${
-                viewMode === v.key
-                  ? 'bg-white/10 text-white'
-                  : 'text-gray-500 hover:text-white'
+      {/* ─── Control Bar ─── */}
+      <div className="flex gap-[10px] justify-between flex-wrap items-center mt-5 mb-5 px-1">
+        {/* Cup tabs */}
+        <div className="flex gap-[5px] p-[5px] rounded-[10px] border border-[#3a4569]" style={{ background: '#151c35' }}>
+          {Object.entries(LEAGUE_META).map(([key, c]) => (
+            <button key={key} onClick={() => setActiveCup(key)}
+              className={`border-0 px-[13px] py-[10px] rounded-[7px] text-[12px] font-extrabold transition ${
+                activeCup === key
+                  ? 'bg-[#3079bd] text-white shadow-[0_2px_10px_rgba(48,121,189,0.4)]'
+                  : 'bg-transparent text-[#adb9d3] hover:text-white'
               }`}>
-              {v.label}
+              {c.emoji} {c.name}
             </button>
           ))}
         </div>
 
+        {/* Week buttons */}
+        <div className="flex gap-[5px] p-[5px] rounded-[10px] border border-[#3a4569] flex-wrap items-center" style={{ background: '#151c35' }}>
+          {weekButtons.map(w => {
+            const isActive = viewMode === w.id;
+            const isCurrentWeekNum = w.isCurrent && !isActive;
+            return (
+              <button key={w.id} onClick={() => setViewMode(w.id)}
+                className={`border-0 rounded-[7px] text-[12px] font-extrabold transition ${
+                  w.id === 'all' || w.id === 'current' ? 'px-[13px] py-[10px]' : 'px-[10px] py-[10px] min-w-[34px]'
+                } ${
+                  isActive
+                    ? 'bg-[#ffca39] text-[#17162c] shadow-[0_2px_10px_rgba(255,202,57,0.3)]'
+                    : isCurrentWeekNum
+                      ? 'bg-[#49c9ff]/20 text-[#49c9ff] ring-1 ring-[#49c9ff]/40'
+                      : 'bg-transparent text-[#adb9d3] hover:text-white'
+                }`}>
+                {w.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Racer filter dropdown */}
         <select
           value={selectedOwner}
-          onChange={(e) => setSelectedOwner(e.target.value)}
-          className="bg-mk-darker border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-mk-blue min-w-[140px]"
+          onChange={e => setSelectedOwner(e.target.value)}
+          className="border border-[#465174] rounded-lg px-[13px] py-[10px] text-[12px] text-white focus:outline-none focus:border-[#53c9ff]"
+          style={{ background: '#19213b' }}
         >
-          <option value="">All Teams</option>
+          <option value="">All racers</option>
           {owners.map(o => (
             <option key={o.ownerId} value={o.ownerId}>{o.character} — {o.ownerName}</option>
           ))}
         </select>
+      </div>
 
-        {ownerRecord && (
-          <div className="flex items-center gap-2 ml-auto text-xs">
-            <span className="text-green-400 font-bold">{ownerRecord.wins}W</span>
+      {/* Owner record strip */}
+      {ownerRecord && (
+        <div className="flex items-center gap-3 mb-4 px-1 text-xs">
+          <span className="text-green-400 font-bold">{ownerRecord.wins}W</span>
+          <span className="text-gray-600">-</span>
+          <span className="text-red-400 font-bold">{ownerRecord.losses}L</span>
+          {ownerRecord.ties > 0 && <>
             <span className="text-gray-600">-</span>
-            <span className="text-red-400 font-bold">{ownerRecord.losses}L</span>
-            {ownerRecord.ties > 0 && <>
-              <span className="text-gray-600">-</span>
-              <span className="text-yellow-400 font-bold">{ownerRecord.ties}T</span>
-            </>}
-            <span className="text-gray-600 hidden sm:inline">|</span>
-            <span className="text-gray-400 hidden sm:inline">{ownerRecord.pf.toFixed(1)} PF</span>
-          </div>
-        )}
-      </div>
+            <span className="text-yellow-400 font-bold">{ownerRecord.ties}T</span>
+          </>}
+          <span className="text-gray-600">|</span>
+          <span className="text-gray-400">{ownerRecord.pf.toFixed(1)} PF</span>
+        </div>
+      )}
 
-      {/* Week Grid */}
-      <div className="space-y-4">
-        {filteredWeeks.length === 0 ? (
-          <div className="text-center py-12 text-gray-500">No matchups to display.</div>
-        ) : (
-          filteredWeeks.map(w => (
-            <WeekSection
-              key={w.week}
-              week={w.week}
-              matchups={w.matchups}
-              isPlayoff={w.isPlayoff}
-              isCurrent={w.week === currentWeek}
-            />
-          ))
-        )}
-      </div>
+      {/* ─── Matchup Weeks ─── */}
+      {filteredWeeks.length === 0 ? (
+        <div className="border border-[#405074] rounded-[12px] p-10 text-center text-[#b4bfd5]">
+          Connect your live {LEAGUE_META[activeCup]?.name} schedule to display matchups here.
+        </div>
+      ) : (
+        filteredWeeks.map(w => {
+          const isCurrent = w.week === currentWeek;
+          return (
+            <div key={w.week} className="mb-5">
+              {/* Round header */}
+              <div className="flex justify-between items-center mt-6 mb-3 px-1">
+                <h2 className="font-display text-[30px] text-white uppercase m-0 tracking-[.025em]">Week {w.week}</h2>
+                <div className="flex gap-2">
+                  {isCurrent && (
+                    <span className="border border-[#49c5ff] text-[#70d2ff] rounded-[20px] px-[11px] py-[5px] text-[10px] font-extrabold uppercase">
+                      Current week
+                    </span>
+                  )}
+                  {w.isPlayoff && (
+                    <span className="border border-purple-500/40 text-purple-400 rounded-[20px] px-[11px] py-[5px] text-[10px] font-extrabold uppercase">
+                      Playoffs
+                    </span>
+                  )}
+                </div>
+              </div>
 
-      {/* Legend */}
-      <div className="mt-6 flex flex-wrap items-center gap-4 text-[10px] text-gray-500 justify-center">
-        <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 rounded border border-mk-blue/40 bg-mk-blue/10" />
-          <span>Current Week</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 rounded border border-purple-500/30 bg-purple-500/10" />
-          <span>Playoffs (Week {playoffWeekStart}+)</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="text-green-400 font-bold">Green</span>
-          <span>= Winner</span>
-        </div>
-      </div>
+              {/* Matchup grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[13px]">
+                {w.matchups.map((m, i) => (
+                  <RaceCard key={i} {...m} matchIndex={i} />
+                ))}
+              </div>
+            </div>
+          );
+        })
+      )}
+
+      {/* Meta footnote */}
+      <p className="text-[11px] text-[#96a7c7] mt-7 px-1">
+        Green scores mark matchup winners. Current week is outlined in blue. Playoff weeks start at Week {playoffWeekStart}.
+      </p>
     </div>
   );
 }

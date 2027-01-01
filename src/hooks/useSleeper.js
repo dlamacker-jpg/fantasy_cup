@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import {
   LEAGUES, OWNERS, REG_SEASON_POINTS, PLAYOFF_POINTS,
   CONSOLATION_POINTS, BONUS_CONFIG, DEFAULT_SEASON,
-  getLeaguesForSeason,
+  getLeaguesForSeason, buildOverrideLookup,
 } from '../data/leagueConfig';
 
 const API = 'https://api.sleeper.app/v1';
@@ -80,7 +80,7 @@ function computeWeeklyTopScorers(allMatchups, rosterToOwner) {
 // ────────────────────────────────────────────
 // Compute H2H records from matchup data
 // ────────────────────────────────────────────
-function computeH2H(allMatchups, rosterToOwner, lastWeek) {
+function computeH2H(allMatchups, rosterToOwner, lastWeek, overrideLookup) {
   // Returns { ownerIdA: { ownerIdB: { wins, losses, ties, pf, pa, matchups: [...] } } }
   const h2h = {};
   for (let week = 1; week <= lastWeek; week++) {
@@ -111,7 +111,14 @@ function computeH2H(allMatchups, rosterToOwner, lastWeek) {
       h2h[idB][idA].matchups.push({ week, scoreA: ptsB, scoreB: ptsA });
       h2h[idA][idB].pf += ptsA; h2h[idA][idB].pa += ptsB;
       h2h[idB][idA].pf += ptsB; h2h[idB][idA].pa += ptsA;
-      if (ptsA > ptsB) { h2h[idA][idB].wins++; h2h[idB][idA].losses++; }
+      // Check for power-up override before determining winner
+      const overrideKey = `${week}:${idA}:${idB}`;
+      const override = overrideLookup?.[overrideKey];
+      if (override) {
+        // Power-up flipped this matchup — use official result
+        if (override.winnerId === idA) { h2h[idA][idB].wins++; h2h[idB][idA].losses++; }
+        else { h2h[idB][idA].wins++; h2h[idA][idB].losses++; }
+      } else if (ptsA > ptsB) { h2h[idA][idB].wins++; h2h[idB][idA].losses++; }
       else if (ptsB > ptsA) { h2h[idB][idA].wins++; h2h[idA][idB].losses++; }
       else { h2h[idA][idB].ties++; h2h[idB][idA].ties++; }
     });
@@ -122,7 +129,7 @@ function computeH2H(allMatchups, rosterToOwner, lastWeek) {
 // ────────────────────────────────────────────
 // Compute record-book stats from matchup data
 // ────────────────────────────────────────────
-function computeRecordBook(allMatchups, rosterToOwner, lastWeek) {
+function computeRecordBook(allMatchups, rosterToOwner, lastWeek, overrideLookup) {
   const records = {
     highestWeeklyScore: null,    // { ownerId, character, week, points, cupKey }
     lowestWeeklyScore: null,
@@ -170,9 +177,21 @@ function computeRecordBook(allMatchups, rosterToOwner, lastWeek) {
       const ptsA = a.points || 0, ptsB = b.points || 0;
       const margin = Math.abs(ptsA - ptsB);
       const combined = ptsA + ptsB;
-      const winner = ptsA > ptsB ? infoA : infoB;
-      const loser = ptsA > ptsB ? infoB : infoA;
-      const winPts = Math.max(ptsA, ptsB), losePts = Math.min(ptsA, ptsB);
+      // Check for power-up override
+      const overrideKey = `${week}:${infoA.ownerId}:${infoB.ownerId}`;
+      const override = overrideLookup?.[overrideKey];
+      let winner, loser, winPts, losePts;
+      if (override) {
+        winner = override.winnerId === infoA.ownerId ? infoA : infoB;
+        loser = override.winnerId === infoA.ownerId ? infoB : infoA;
+        winPts = winner === infoA ? ptsA : ptsB;
+        losePts = winner === infoA ? ptsB : ptsA;
+      } else {
+        winner = ptsA > ptsB ? infoA : infoB;
+        loser = ptsA > ptsB ? infoB : infoA;
+        winPts = Math.max(ptsA, ptsB);
+        losePts = Math.min(ptsA, ptsB);
+      }
 
       if (!records.biggestBlowout || margin > records.biggestBlowout.margin) {
         records.biggestBlowout = { winner: winner.character, loser: loser.character, winnerId: winner.ownerId, loserId: loser.ownerId, margin, week, winScore: winPts, loseScore: losePts };
@@ -187,8 +206,10 @@ function computeRecordBook(allMatchups, rosterToOwner, lastWeek) {
         records.lowestCombined = { teamA: infoA.character, teamB: infoB.character, total: combined, week, scoreA: ptsA, scoreB: ptsB };
       }
 
-      // Streak tracking
-      [{ info: infoA, won: ptsA > ptsB }, { info: infoB, won: ptsB > ptsA }].forEach(({ info, won }) => {
+      // Streak tracking (use official winner, not just score comparison)
+      const aWon = override ? override.winnerId === infoA.ownerId : ptsA > ptsB;
+      const bWon = override ? override.winnerId === infoB.ownerId : ptsB > ptsA;
+      [{ info: infoA, won: aWon }, { info: infoB, won: bWon }].forEach(({ info, won }) => {
         if (!streaks[info.ownerId]) streaks[info.ownerId] = { currentWin: 0, currentLose: 0, maxWin: 0, maxLose: 0, maxWinWeeks: '', maxLoseWeeks: '', character: info.character, ownerName: info.ownerName };
         const s = streaks[info.ownerId];
         if (won) {
@@ -271,7 +292,10 @@ export function useSleeper(season = DEFAULT_SEASON) {
         Promise.all(cupEntries.map(([, l]) => fetchJSON(`${API}/league/${l.id}/losers_bracket`))),
       ]);
 
-      // 2. Build roster→owner maps for each league
+      // 2. Build power-up override lookup for this season
+      const overrideLookup = buildOverrideLookup(Number(season));
+
+      // 3. Build roster→owner maps for each league
       const cupData = {};
       const allRegRecords = {};
 
@@ -360,11 +384,12 @@ export function useSleeper(season = DEFAULT_SEASON) {
           totalStats[m.roster_id].weeks++;
         });
 
-        // 11. Compute H2H records for this cup
-        const h2hRecords = computeH2H(allMatchups, rosterToOwner, lastWeek);
+        // 11. Compute H2H records for this cup (with power-up overrides)
+        const cupOverrides = overrideLookup[cupKey] || {};
+        const h2hRecords = computeH2H(allMatchups, rosterToOwner, lastWeek, cupOverrides);
 
-        // 12. Compute record book for this cup
-        const recordBook = computeRecordBook(allMatchups, rosterToOwner, lastWeek);
+        // 12. Compute record book for this cup (with power-up overrides)
+        const recordBook = computeRecordBook(allMatchups, rosterToOwner, lastWeek, cupOverrides);
 
         cupData[cupKey] = {
           standings: fullStandings,
@@ -379,8 +404,6 @@ export function useSleeper(season = DEFAULT_SEASON) {
           recordBook,
         };
 
-        // Also compute W/L from matchups for weekly top scorers (matchup points still needed there)
-        const matchupRecords = computeRegSeasonRecord(allMatchups, playoffWeekStart);
         allRegRecords[cupKey] = { records: regRecords, rosterToOwner };
       }
 

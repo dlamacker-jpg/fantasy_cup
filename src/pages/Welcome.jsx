@@ -6,8 +6,11 @@ const CUPS = [
   {
     name: 'Mushroom Cup',
     emoji: '🍄',
+    icon: '/icons/mushroom-cup.svg',
+    heroImage: '/cup-art/mushroom-cup.webp',
     type: 'Standard',
     color: 'mk-red',
+    hex: '#E52521',
     border: 'border-mk-red/50',
     bg: 'bg-mk-red/10',
     glow: 'hover:shadow-[0_0_30px_rgba(229,37,33,0.3)]',
@@ -17,8 +20,11 @@ const CUPS = [
   {
     name: 'Flower Cup',
     emoji: '🌼',
+    icon: '/icons/flower-cup.svg',
+    heroImage: '/cup-art/flower-cup.webp',
     type: 'Best Ball',
     color: 'mk-green',
+    hex: '#43B047',
     border: 'border-mk-green/50',
     bg: 'bg-mk-green/10',
     glow: 'hover:shadow-[0_0_30px_rgba(67,176,71,0.3)]',
@@ -28,8 +34,11 @@ const CUPS = [
   {
     name: 'Star Cup',
     emoji: '⭐',
+    icon: '/icons/star-cup.svg',
+    heroImage: '/cup-art/star-cup.webp',
     type: 'Auction',
     color: 'mk-yellow',
+    hex: '#FBBE00',
     border: 'border-mk-yellow/50',
     bg: 'bg-mk-yellow/10',
     glow: 'hover:shadow-[0_0_30px_rgba(251,190,0,0.3)]',
@@ -79,8 +88,8 @@ const POWER_UP_TIERS = [
     borderClass: 'border-gray-500/40 bg-gray-500/10',
     dotClass: 'bg-gray-400',
     examples: [
-      { icon: '🍄', name: 'Mushroom', effect: '+5 pts to your score' },
-      { icon: '🟢', name: 'Green Shell', effect: '50% chance to subtract -5 pts from opponent' },
+      { img: '/powerups/mushroom.webp', name: 'Mushroom', effect: '+5 pts to your score' },
+      { img: '/powerups/green-shell.webp', name: 'Green Shell', effect: '50% chance to subtract -5 pts from opponent' },
     ],
   },
   {
@@ -90,8 +99,8 @@ const POWER_UP_TIERS = [
     borderClass: 'border-green-500/40 bg-green-500/10',
     dotClass: 'bg-green-400',
     examples: [
-      { icon: '🟢🟢🟢', name: 'Triple Green Shell', effect: '3 shots across leagues (50% each)' },
-      { icon: '🔴', name: 'Red Shell', effect: 'Guaranteed -5 pts from opponent' },
+      { img: '/powerups/triple-green-shell.webp', name: 'Triple Green Shell', effect: '3 shots across leagues (50% each)' },
+      { img: '/powerups/red-shell.webp', name: 'Red Shell', effect: 'Guaranteed -5 pts from opponent' },
     ],
   },
   {
@@ -101,9 +110,9 @@ const POWER_UP_TIERS = [
     borderClass: 'border-blue-500/40 bg-blue-500/10',
     dotClass: 'bg-blue-400',
     examples: [
-      { icon: '🔴🔴🔴', name: 'Triple Red Shell', effect: '3 guaranteed shots (-5 each)' },
-      { icon: '🚀', name: 'Bullet Bill', effect: '+10 pts to your score' },
-      { icon: '👻', name: 'Ghost', effect: "Steal a random team's power-up" },
+      { img: '/powerups/triple-red-shell.webp', name: 'Triple Red Shell', effect: '3 guaranteed shots (-5 each)' },
+      { img: '/powerups/bullet-bill.webp', name: 'Bullet Bill', effect: '+10 pts to your score' },
+      { img: '/powerups/ghost.webp', name: 'Ghost', effect: "Steal a random team's power-up" },
     ],
   },
   {
@@ -113,8 +122,8 @@ const POWER_UP_TIERS = [
     borderClass: 'border-purple-500/40 bg-purple-500/10',
     dotClass: 'bg-purple-400',
     examples: [
-      { icon: '⭐', name: 'Star', effect: 'Immunity + 5 pts' },
-      { icon: '⚡', name: 'Lightning', effect: '-5 pts to everyone (except Star holders)' },
+      { img: '/powerups/star.webp', name: 'Star', effect: 'Immunity + 5 pts' },
+      { img: '/powerups/lightning.webp', name: 'Lightning', effect: '-5 pts to everyone (except Star holders)' },
     ],
   },
   {
@@ -124,8 +133,8 @@ const POWER_UP_TIERS = [
     borderClass: 'border-yellow-500/40 bg-yellow-500/10 shadow-lg shadow-yellow-500/10',
     dotClass: 'bg-yellow-400',
     examples: [
-      { icon: '🪄', name: "Kimek's Magic", effect: 'Change your matchup to any team' },
-      { icon: '💙', name: 'Blue Spiked Shell', effect: "Force bench an opponent's starter" },
+      { img: '/powerups/kimeks-magic.webp', name: "Kimek's Magic", effect: 'Change your matchup to any team' },
+      { img: '/powerups/blue-spiked-shell.webp', name: 'Blue Spiked Shell', effect: "Force bench an opponent's starter" },
     ],
   },
 ];
@@ -253,6 +262,7 @@ const TOUR_STEPS = [
   {
     title: 'LEADERBOARD',
     emoji: '🏆',
+    icon: '/icons/trophies.svg',
     tagline: 'Command Center',
     description: 'The heartbeat of the Fantasy Cup. See overall standings across all three cups, track point totals, and watch the championship race unfold in real time.',
     color: '#FFD700',
@@ -268,6 +278,7 @@ const TOUR_STEPS = [
   {
     title: 'CUP DETAILS',
     emoji: '🍄',
+    icon: '/icons/mushroom-cup.svg',
     tagline: 'Deep Dive Each Cup',
     description: 'Drill into any cup for full matchup results, win/loss records, weekly scores, and playoff bracket positioning. Every cup tells its own story.',
     color: '#E52521',
@@ -283,6 +294,7 @@ const TOUR_STEPS = [
   {
     title: 'POWER RANKINGS',
     emoji: '⚡',
+    icon: '/icons/rankings.svg',
     tagline: 'Who\'s Hot, Who\'s Not',
     description: 'Algorithm-driven weekly power rankings with momentum arrows, strength of schedule, and hot/cold streaks. See who\'s peaking at the right time.',
     color: '#049CD8',
@@ -298,6 +310,7 @@ const TOUR_STEPS = [
   {
     title: 'WEEKLY RECAP',
     emoji: '📰',
+    icon: '/icons/recap.svg',
     tagline: 'The Race Report',
     description: 'Mario Kart-themed weekly summaries with top performers, biggest upsets, closest matchups, and who got blue-shelled by their own roster.',
     color: '#43B047',
@@ -313,6 +326,7 @@ const TOUR_STEPS = [
   {
     title: 'POWER-UPS',
     emoji: '🎮',
+    icon: '/icons/power-ups.svg',
     tagline: 'Your Item Inventory',
     description: 'View your current power-up inventory, deploy items before Thursday kickoff, and track what everyone else is holding. Strategy meets chaos.',
     color: '#7B2D8E',
@@ -328,6 +342,7 @@ const TOUR_STEPS = [
   {
     title: 'RECORD BOOK',
     emoji: '📜',
+    icon: '/icons/records.svg',
     tagline: 'Legends Live Here',
     description: 'All-time records, season highs, weekly bests, longest win streaks, and biggest blowouts. See where you stand in Fantasy Cup history.',
     color: '#CD7F32',
@@ -343,6 +358,7 @@ const TOUR_STEPS = [
   {
     title: 'HEAD-TO-HEAD',
     emoji: '🏁',
+    icon: '/icons/race.svg',
     tagline: 'Rivalry Tracker',
     description: 'Pick any two managers and see their full head-to-head history — win/loss record, point differentials, and who owns the rivalry.',
     color: '#E52521',
@@ -358,6 +374,7 @@ const TOUR_STEPS = [
   {
     title: 'DRAFT CENTER',
     emoji: '🎯',
+    icon: '/icons/draft.svg',
     tagline: 'Draft Day Relived',
     description: 'Relive every draft pick across all three cups. See draft grades, value picks, reaches, and how each team was built from the ground up.',
     color: '#049CD8',
@@ -373,6 +390,7 @@ const TOUR_STEPS = [
   {
     title: 'TROPHY ROOM',
     emoji: '🏆',
+    icon: '/icons/trophies.svg',
     tagline: 'Hall of Champions',
     description: 'The permanent shrine to Fantasy Cup greatness. Past champions, cup winners, MVP awards, and the infamous Sacko wall of shame.',
     color: '#FFD700',
@@ -388,6 +406,7 @@ const TOUR_STEPS = [
   {
     title: 'TOP PERFORMERS',
     emoji: '🏈',
+    icon: '/icons/top-performers.svg',
     tagline: 'Player Spotlight',
     description: 'Track the highest-scoring NFL players across all your leagues. See who\'s carrying teams and which sleepers are breaking out.',
     color: '#43B047',
@@ -477,7 +496,7 @@ function FeatureTour() {
               className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center text-3xl sm:text-4xl"
               style={{ background: `${current.color}22`, border: `1px solid ${current.color}44` }}
             >
-              {current.emoji}
+              {current.icon ? <img src={current.icon} alt="" className="w-8 h-8 sm:w-10 sm:h-10" /> : current.emoji}
             </div>
             <div>
               <h3 className="font-display text-sm sm:text-base text-white tracking-wide">
@@ -626,21 +645,32 @@ export default function Welcome() {
               <div
                 key={cup.name}
                 className={`
-                  rounded-2xl border p-6 transition-all duration-300
-                  ${cup.border} ${cup.bg} ${cup.glow}
+                  relative rounded-2xl border overflow-hidden transition-all duration-300
+                  ${cup.border} ${cup.glow}
                   hover:-translate-y-1
                 `}
               >
-                <div className="text-4xl mb-3">{cup.emoji}</div>
-                <h3 className="font-display text-xs sm:text-sm text-white mb-1">{cup.name}</h3>
-                <span
-                  className={`inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full mb-3 ${cup.border} ${cup.bg}`}
-                >
-                  {cup.type}
-                </span>
-                <p className="text-sm text-gray-300 font-body leading-relaxed">
-                  {cup.description}
-                </p>
+                {/* Cup artwork background */}
+                <div className="absolute inset-0">
+                  <img src={cup.heroImage} alt="" className="w-full h-full object-cover" />
+                  <div className="absolute inset-0" style={{
+                    background: `linear-gradient(160deg, ${cup.hex}22 0%, rgba(6,14,30,0.92) 40%, rgba(6,14,30,0.97) 100%)`
+                  }} />
+                </div>
+
+                {/* Card content */}
+                <div className="relative z-10 p-6">
+                  <div className="mb-3">{cup.icon ? <img src={cup.icon} alt="" className="w-10 h-10" /> : <span className="text-4xl">{cup.emoji}</span>}</div>
+                  <h3 className="font-display text-xs sm:text-sm text-white mb-1">{cup.name}</h3>
+                  <span
+                    className={`inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full mb-3 ${cup.border} ${cup.bg}`}
+                  >
+                    {cup.type}
+                  </span>
+                  <p className="text-sm text-gray-300 font-body leading-relaxed">
+                    {cup.description}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
@@ -711,12 +741,16 @@ export default function Welcome() {
                   {tier.examples.map((ex) => (
                     <div
                       key={ex.name}
-                      className="flex items-start gap-2.5 bg-mk-darker/60 rounded-lg p-3"
+                      className="flex items-center gap-3.5 bg-mk-darker/60 rounded-xl p-4"
                     >
-                      <span className="text-xl shrink-0">{ex.icon}</span>
+                      {ex.img ? (
+                        <img src={ex.img} alt="" className="w-11 h-11 shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,.4)]" loading="lazy" />
+                      ) : (
+                        <span className="text-3xl shrink-0">{ex.icon}</span>
+                      )}
                       <div>
-                        <p className="font-body font-bold text-xs text-white">{ex.name}</p>
-                        <p className="text-[11px] text-gray-400 leading-snug">{ex.effect}</p>
+                        <p className="font-body font-bold text-sm text-white">{ex.name}</p>
+                        <p className="text-xs text-gray-400 leading-snug">{ex.effect}</p>
                       </div>
                     </div>
                   ))}

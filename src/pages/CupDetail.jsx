@@ -3,6 +3,7 @@ import { LEAGUES } from '../data/leagueConfig';
 import LoadingSpinner from '../components/LoadingSpinner';
 import CharacterBadge, { CharacterInline } from '../components/CharacterBadge';
 import PlaceBadge from '../components/PlaceBadge';
+import CupHero from '../components/CupHero';
 
 export default function CupDetail({ sleeper }) {
   const { cupKey } = useParams();
@@ -17,16 +18,15 @@ export default function CupDetail({ sleeper }) {
 
   return (
     <div>
-      {/* Header */}
-      <div className="text-center mb-8">
-        <span className="text-5xl mb-3 block">{cup.emoji}</span>
-        <h2 className="font-display text-xl md:text-2xl text-white mb-1">{cup.name.toUpperCase()}</h2>
-        <p className="text-gray-400 text-sm font-body">{cup.type} Format • 12 Teams • Playoffs Week {playoffWeekStart}+</p>
-        <a href={`https://sleeper.com/leagues/${cup.id}`} target="_blank" rel="noopener noreferrer"
-          className="inline-block mt-3 px-4 py-1.5 text-xs bg-mk-accent/50 text-mk-blue border border-mk-blue/30 rounded-full hover:bg-mk-accent transition-all font-semibold">
-          View on Sleeper →
-        </a>
-      </div>
+      {/* Hero banner */}
+      <CupHero
+        name={cup.name}
+        image={cup.heroImage}
+        type={cup.type}
+        color={cup.color}
+        leagueId={cup.id}
+        playoffWeekStart={playoffWeekStart}
+      />
 
       {/* Quick stats */}
       <div className="grid grid-cols-2 gap-2 sm:gap-3 mb-6 md:mb-8">

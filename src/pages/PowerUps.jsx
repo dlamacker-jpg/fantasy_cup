@@ -25,8 +25,7 @@ const SHORT_EFFECTS = {
   'Ghost':              "Steal a random team's power-up",
   'Star':               'Immunity + 5 pts',
   'Lightning':          '-5 pts to everyone (except Star holders)',
-  'Super Horn':         'All players guaranteed to hit projections',
-  "Kimek's Magic":      'Change your matchup to any team',
+  "Kimek's Magic":      'Change your matchup (random if below, choice if above in standings)',
   'Blue Spiked Shell':  "Force bench an opponent's starter",
   'Warp Pipe':          'Swap a bench player for a starter (retro)',
 };
@@ -84,18 +83,18 @@ export default function PowerUps() {
                   return (
                     <div
                       key={pu.name}
-                      className="flex items-center gap-3 bg-black/30 rounded-xl px-3 py-2.5"
+                      className="flex items-center gap-4 bg-black/30 rounded-xl px-4 py-3"
                     >
-                      <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center">
+                      <div className="flex-shrink-0 w-12 h-12 flex items-center justify-center drop-shadow-[0_4px_8px_rgba(0,0,0,.4)]">
                         {IconComponent ? (
-                          <IconComponent size={32} />
+                          <IconComponent size={48} />
                         ) : (
-                          <span className="text-2xl">{pu.icon}</span>
+                          <span className="text-3xl">{pu.icon}</span>
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="font-body font-bold text-white text-xs leading-tight">{pu.name}</p>
-                        <p className="text-[11px] text-gray-400 leading-snug mt-0.5">
+                        <p className="font-body font-bold text-white text-sm leading-tight">{pu.name}</p>
+                        <p className="text-xs text-gray-400 leading-snug mt-0.5">
                           {SHORT_EFFECTS[pu.name] || pu.effect}
                         </p>
                       </div>

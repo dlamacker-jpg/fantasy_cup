@@ -1,0 +1,282 @@
+/* ═══════════════════════════════════════════════════════════════
+   Shared motion language — Mario Kart Fantasy Cup 2026
+   Adapted from the prototype motion collection.
+   Additive; no layout or scoring logic replaced.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  --mk-duration: 420ms;
+  --mk-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* ── Dock ────────────────────────────────────────────────────── */
+.mk-dock {
+  position: fixed;
+  z-index: 1000;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 5px;
+  padding: 6px;
+  background: #0a1429f2;
+  border: 1px solid #6883a5;
+  border-radius: 14px;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 12px 35px #0008;
+  font: 700 11px system-ui, sans-serif;
+  color: #d6e8fc;
+  max-width: calc(100vw - 20px);
+  align-items: center;
+}
+.mk-dock button {
+  font: inherit;
+  white-space: nowrap;
+  text-decoration: none;
+  border: 0;
+  color: inherit;
+  border-radius: 8px;
+  padding: 9px 11px;
+  background: transparent;
+  cursor: pointer;
+}
+.mk-dock button:hover {
+  background: #27476b;
+}
+.mk-dock .mk-on {
+  color: #ffe08b;
+}
+.mk-dock label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.mk-dock input {
+  accent-color: #62caff;
+}
+.mk-dock button:focus-visible {
+  outline: 2px solid #ffd778;
+  outline-offset: 1px;
+}
+
+/* Extra bottom padding so dock doesn't cover content */
+html { scroll-padding-bottom: 90px; }
+
+/* ── Scene overlay (pointer-responsive light + particle canvas) ── */
+.mk-gallery-scene {
+  position: relative;
+  isolation: isolate;
+}
+.mk-scene-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at var(--mk-x, 50%) var(--mk-y, 35%),
+    #89c6ff20,
+    transparent 47%
+  );
+  mix-blend-mode: screen;
+  opacity: .8;
+  transition: opacity .3s;
+}
+.mk-scene-overlay canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: .55;
+}
+.mk-has-light {
+  --mk-x: 50%;
+  --mk-y: 35%;
+}
+
+/* ── Page entrance ───────────────────────────────────────────── */
+.mk-welcome {
+  animation: mk-arrive .65s var(--mk-ease) both;
+}
+
+/* ── Scroll-triggered entrance ───────────────────────────────── */
+.mk-reveal {
+  animation: mk-arrive .52s var(--mk-ease) both;
+  animation-delay: var(--mk-delay, 0ms);
+}
+/* Pre-reveal: elements are invisible until IntersectionObserver fires */
+.mk-reveal-pending {
+  opacity: 0;
+  transform: translateY(13px);
+}
+
+/* ── Content swap ────────────────────────────────────────────── */
+.mk-refresh {
+  animation: mk-change .3s var(--mk-ease) both;
+}
+
+/* ── Hover lift ──────────────────────────────────────────────── */
+.mk-lift {
+  transition: box-shadow .22s, border-color .22s, filter .22s;
+}
+.mk-lift:hover,
+.mk-lift:focus-within {
+  box-shadow: 0 15px 35px #0005, 0 0 0 1px #76b7ef77;
+  filter: brightness(1.035);
+}
+
+/* ── Click feedback ──────────────────────────────────────────── */
+.mk-selected {
+  animation: mk-select .5s ease-out;
+}
+
+/* ── Bar fill ────────────────────────────────────────────────── */
+.mk-bar {
+  transform-origin: left center;
+  animation: mk-fill .65s var(--mk-ease) both;
+}
+
+/* ── Float ───────────────────────────────────────────────────── */
+.mk-floating {
+  animation: mk-float 5.5s ease-in-out infinite;
+}
+
+/* ── Card art hover ──────────────────────────────────────────── */
+.mk-card-art {
+  transition: transform .4s var(--mk-ease);
+}
+.mk-lift:hover .mk-card-art {
+  transform: translateY(-6px) rotate(-2deg) scale(1.04);
+}
+
+/* ── Dialog entrance ─────────────────────────────────────────── */
+dialog[open] {
+  animation: mk-dialog .24s var(--mk-ease) both;
+}
+dialog::backdrop {
+  backdrop-filter: blur(6px);
+}
+
+/* ── Table crosshair (H2H matrix) ────────────────────────────── */
+.mk-crosshair td,
+.mk-crosshair th {
+  background-color: #326a9b35 !important;
+}
+.mk-focus-col {
+  box-shadow: inset 0 0 0 999px #326a9b28;
+}
+
+/* ── Focus rings in scenes ───────────────────────────────────── */
+.mk-has-light button:focus-visible,
+.mk-has-light a:focus-visible {
+  outline: 2px solid #96dcff;
+  outline-offset: 4px;
+}
+
+/* ── Page progress bar (newsletter) ──────────────────────────── */
+.mk-page-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1001;
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, #50c6ff, #b796ff, #ffcf66);
+  transform: scaleX(var(--mk-progress, 0));
+  transform-origin: left;
+  pointer-events: none;
+}
+
+/* ── Kill switch ─────────────────────────────────────────────── */
+[data-mk-motion='off'] *,
+[data-mk-motion='off'] *::before,
+[data-mk-motion='off'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+[data-mk-motion='off'] .mk-scene-overlay canvas { display: none; }
+[data-mk-motion='off'] .mk-scene-overlay { background: none; }
+[data-mk-motion='off'] .mk-reveal,
+[data-mk-motion='off'] .mk-reveal-pending,
+[data-mk-motion='off'] .mk-welcome {
+  opacity: 1;
+  transform: none;
+}
+[data-mk-motion='off'] .stage-art,
+[data-mk-motion='off'] .hero::before {
+  transform: none !important;
+}
+[data-mk-motion='off'] .podium .place {
+  opacity: 1 !important;
+}
+
+/* ── Keyframes ───────────────────────────────────────────────── */
+@keyframes mk-arrive {
+  from { opacity: .2; transform: translateY(13px); }
+  to   { opacity: 1;  transform: translateY(0); }
+}
+@keyframes mk-change {
+  from { opacity: .5; transform: translateY(5px); }
+  to   { opacity: 1;  transform: translateY(0); }
+}
+@keyframes mk-fill {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@keyframes mk-select {
+  0%   { box-shadow: 0 0 0 1px #91dfff, 0 0 28px #5cbafa60; }
+  100% { box-shadow: 0 0 0 1px #76b7ef44; }
+}
+@keyframes mk-dialog {
+  from { opacity: .2; transform: translateY(16px) scale(.985); }
+  to   { opacity: 1;  transform: translateY(0) scale(1); }
+}
+@keyframes mk-float {
+  50% { transform: translateY(-7px); }
+}
+
+/* ── Mobile dock ─────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .mk-dock {
+    bottom: 8px;
+    gap: 0;
+    padding: 4px;
+  }
+  .mk-dock button {
+    padding: 9px 8px;
+    font-size: 10px;
+  }
+  .mk-dock label {
+    padding: 0 5px;
+    font-size: 9px;
+  }
+  .mk-scene-overlay canvas { opacity: .3; }
+}
+
+/* ── Reduced motion ──────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .mk-scene-overlay canvas { display: none; }
+  .mk-reveal,
+  .mk-reveal-pending,
+  .mk-welcome,
+  .podium .place {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .hero::before,
+  .stage-art {
+    transform: none !important;
+  }
+}

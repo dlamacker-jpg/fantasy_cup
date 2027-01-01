@@ -6,6 +6,8 @@ import { SeasonProvider, useSeason } from './hooks/SeasonContext';
 import SeasonToggle from './components/SeasonToggle';
 import SoundToggle from './components/SoundToggle';
 import { SoundProvider } from './hooks/useSoundEffects';
+import { MotionProvider } from './hooks/useMotion';
+import MotionDock from './components/MotionDock';
 import { DesktopNav, MobileMenu } from './components/NavMenu';
 import Leaderboard from './pages/Leaderboard';
 import CupDetail from './pages/CupDetail';
@@ -16,8 +18,6 @@ import MyPowerUps from './pages/MyPowerUps';
 import DraftPage from './pages/DraftPage';
 import AdminPage from './pages/AdminPage';
 import SackoPage from './pages/SackoPage';
-import RecordBook from './pages/RecordBook';
-import H2HPage from './pages/H2HPage';
 import SchedulePage from './pages/SchedulePage';
 import PowerRankings from './pages/PowerRankings';
 import WeeklyRecap from './pages/WeeklyRecap';
@@ -35,6 +35,12 @@ import NewsletterList from './pages/NewsletterList';
 import NewsletterPage from './pages/NewsletterPage';
 import CommishGuide from './pages/CommishGuide';
 import PostWeekSummary from './pages/PostWeekSummary';
+import OwnershipExposure from './pages/OwnershipExposure';
+import MatchupCenter from './pages/MatchupCenter';
+import AlgoPowerRankings from './pages/AlgoPowerRankings';
+import SeasonRaceChart from './pages/SeasonRaceChart';
+import RivalryIndex from './pages/RivalryIndex';
+import PlayoffPredictor from './pages/PlayoffPredictor';
 import { FinishLineBanner } from './components/RacingDecorations';
 
 function UserBadge() {
@@ -122,8 +128,11 @@ function AppInner() {
       {/* Mobile slide-out menu */}
       <MobileMenu open={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
 
+      {/* Motion dock */}
+      <MotionDock />
+
       {/* Main content */}
-      <main className="max-w-7xl mx-auto px-4 py-6">
+      <main className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 mk-welcome">
         {sleeper.error && (
           <div className="mb-4 p-4 bg-red-900/50 border border-red-500 rounded-xl text-red-200 text-sm">
             ⚠️ Error loading data: {sleeper.error}
@@ -142,24 +151,30 @@ function AppInner() {
           <Route path="/mvp" element={<MVPPage sleeper={sleeper} />} />
           <Route path="/bonus" element={<BonusPage sleeper={sleeper} />} />
           <Route path="/powerups" element={<PowerUps />} />
-          <Route path="/my-powerups" element={<MyPowerUps />} />
+          <Route path="/my-powerups" element={<MyPowerUps sleeper={sleeper} />} />
           <Route path="/schedule" element={<SchedulePage sleeper={sleeper} />} />
           <Route path="/sacko" element={<SackoPage sleeper={sleeper} />} />
           <Route path="/rankings" element={<PowerRankings sleeper={sleeper} />} />
           <Route path="/recap" element={<WeeklyRecap sleeper={sleeper} />} />
           <Route path="/trophies" element={<TrophyRoom />} />
-          <Route path="/records" element={<RecordBook sleeper={sleeper} />} />
-          <Route path="/h2h" element={<H2HPage />} />
+          <Route path="/records" element={<Navigate to="/trophies?tab=records" replace />} />
+          <Route path="/h2h" element={<Navigate to="/trophies?tab=h2h" replace />} />
           <Route path="/draft" element={<DraftPage />} />
           <Route path="/admin" element={<AdminPage sleeper={sleeper} />} />
           <Route path="/bylaws" element={<BylawsPage />} />
           <Route path="/profile" element={<PlayerProfile sleeper={sleeper} />} />
           <Route path="/performers" element={<TopPerformers sleeper={sleeper} />} />
+          <Route path="/ownership" element={<OwnershipExposure sleeper={sleeper} />} />
+          <Route path="/matchups" element={<MatchupCenter sleeper={sleeper} />} />
+          <Route path="/algo-rankings" element={<AlgoPowerRankings sleeper={sleeper} />} />
+          <Route path="/race-chart" element={<SeasonRaceChart sleeper={sleeper} />} />
+          <Route path="/rivalries" element={<RivalryIndex />} />
+          <Route path="/playoffs" element={<PlayoffPredictor sleeper={sleeper} />} />
           <Route path="/rosters" element={<TeamRosters />} />
           <Route path="/standings" element={<StandingsPage sleeper={sleeper} />} />
           <Route path="/welcome" element={<Welcome />} />
           <Route path="/departed" element={<DepartedPage />} />
-          <Route path="/members" element={<MembersPage />} />
+          <Route path="/members" element={<MembersPage sleeper={sleeper} />} />
           <Route path="/racer/:slug" element={<RacerPage sleeper={sleeper} />} />
           <Route path="/newsletter" element={<NewsletterList />} />
           <Route path="/newsletter/:slug" element={<NewsletterPage />} />
@@ -195,12 +210,14 @@ function AppInner() {
 
 export default function App() {
   return (
-    <SoundProvider>
-      <SeasonProvider>
-        <AuthProvider>
-          <AppInner />
-        </AuthProvider>
-      </SeasonProvider>
-    </SoundProvider>
+    <MotionProvider>
+      <SoundProvider>
+        <SeasonProvider>
+          <AuthProvider>
+            <AppInner />
+          </AuthProvider>
+        </SeasonProvider>
+      </SoundProvider>
+    </MotionProvider>
   );
 }

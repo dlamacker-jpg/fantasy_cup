@@ -278,36 +278,54 @@ export async function onRequestGet(context) {
         matchupGroups[m.matchup_id].push(m);
       });
 
-      let biggestMargin = { margin: 0, winner: null };
+      let biggestMargin = { margin: 0, tied: [] };
       Object.values(matchupGroups).forEach(pair => {
         if (pair.length !== 2) return;
         const [a, b] = pair;
         const margin = Math.abs((a.points || 0) - (b.points || 0));
         const winnerId = (a.points || 0) > (b.points || 0) ? a.roster_id : b.roster_id;
-        if (margin > biggestMargin.margin) {
-          biggestMargin = { margin, winner: rosterMap[winnerId] || null };
+        const winner = rosterMap[winnerId] || null;
+        if (winner && margin > biggestMargin.margin) {
+          biggestMargin = { margin, tied: [winner] };
+        } else if (winner && margin === biggestMargin.margin && margin > 0) {
+          biggestMargin.tied.push(winner);
         }
       });
+      const marginPick = biggestMargin.tied.length > 0
+        ? biggestMargin.tied[Math.floor(Math.random() * biggestMargin.tied.length)]
+        : null;
+      const marginTied = biggestMargin.tied.length > 1
+        ? biggestMargin.tied.map(t => ({ ownerId: t.ownerId, character: t.character, ownerName: t.ownerName }))
+        : null;
 
       // ── Criterion 2: Top Player Scorer (including bench) ──
       // Uses Sleeper's actual scoring from players_points (accurate, no recomputation)
-      let topPlayer = { points: 0, playerId: null, roster: null };
+      let topPlayer = { points: 0, tied: [] };
       matchups.forEach(m => {
         const pp = m.players_points || {};
         Object.entries(pp).forEach(([playerId, pts]) => {
           if (pts > topPlayer.points) {
-            topPlayer = { points: pts, playerId, roster: rosterMap[m.roster_id] || null };
+            topPlayer = { points: pts, tied: [{ playerId, roster: rosterMap[m.roster_id] || null }] };
+          } else if (pts === topPlayer.points && pts > 0) {
+            topPlayer.tied.push({ playerId, roster: rosterMap[m.roster_id] || null });
           }
         });
       });
+      const topPlayerPick = topPlayer.tied.length > 0
+        ? topPlayer.tied[Math.floor(Math.random() * topPlayer.tied.length)]
+        : null;
+      const topPlayerTied = topPlayer.tied.length > 1
+        ? topPlayer.tied.filter(t => t.roster).map(t => ({ ownerId: t.roster.ownerId, character: t.roster.character, ownerName: t.roster.ownerName, playerId: t.playerId, playerName: playerNames?.[t.playerId] || null }))
+        : null;
 
-      let topPlayerScorerResult = topPlayer.roster ? {
-        ownerId: topPlayer.roster.ownerId,
-        character: topPlayer.roster.character,
-        ownerName: topPlayer.roster.ownerName,
+      let topPlayerScorerResult = topPlayerPick?.roster ? {
+        ownerId: topPlayerPick.roster.ownerId,
+        character: topPlayerPick.roster.character,
+        ownerName: topPlayerPick.roster.ownerName,
         points: Math.round(topPlayer.points * 100) / 100,
-        playerId: topPlayer.playerId,
-        playerName: playerNames?.[topPlayer.playerId] || null,
+        playerId: topPlayerPick.playerId,
+        playerName: playerNames?.[topPlayerPick.playerId] || null,
+        ...(topPlayerTied ? { tiedWith: topPlayerTied } : {}),
       } : null;
 
       // FA check: cross-reference against the overall top scorer found across ALL leagues.
@@ -337,7 +355,7 @@ export async function onRequestGet(context) {
       // ── Criterion 3: Best Roster Accuracy (skip for Best Ball) ──
       let bestAccuracyResult = null;
       if (!isBestBall) {
-        let bestAccuracy = { accuracy: 0, roster: null, actual: 0, optimal: 0 };
+        let bestAccuracy = { accuracy: 0, tied: [] };
         matchups.forEach(m => {
           const starterPts = (m.starters_points || []).reduce((s, p) => s + (p || 0), 0);
           const pp = m.players_points || {};
@@ -345,19 +363,29 @@ export async function onRequestGet(context) {
 
           if (optimalPts > 0) {
             const accuracy = starterPts / optimalPts;
+            const entry = { roster: rosterMap[m.roster_id] || null, actual: starterPts, optimal: optimalPts };
             if (accuracy > bestAccuracy.accuracy) {
-              bestAccuracy = { accuracy, roster: rosterMap[m.roster_id] || null, actual: starterPts, optimal: optimalPts };
+              bestAccuracy = { accuracy, tied: [entry] };
+            } else if (accuracy === bestAccuracy.accuracy && accuracy > 0) {
+              bestAccuracy.tied.push(entry);
             }
           }
         });
+        const accuracyPick = bestAccuracy.tied.length > 0
+          ? bestAccuracy.tied[Math.floor(Math.random() * bestAccuracy.tied.length)]
+          : null;
+        const accuracyTied = bestAccuracy.tied.length > 1
+          ? bestAccuracy.tied.filter(t => t.roster).map(t => ({ ownerId: t.roster.ownerId, character: t.roster.character, ownerName: t.roster.ownerName }))
+          : null;
 
-        bestAccuracyResult = bestAccuracy.roster ? {
-          ownerId: bestAccuracy.roster.ownerId,
-          character: bestAccuracy.roster.character,
-          ownerName: bestAccuracy.roster.ownerName,
+        bestAccuracyResult = accuracyPick?.roster ? {
+          ownerId: accuracyPick.roster.ownerId,
+          character: accuracyPick.roster.character,
+          ownerName: accuracyPick.roster.ownerName,
           accuracy: Math.round(bestAccuracy.accuracy * 10000) / 100,
-          actual: Math.round(bestAccuracy.actual * 100) / 100,
-          optimal: Math.round(bestAccuracy.optimal * 100) / 100,
+          actual: Math.round(accuracyPick.actual * 100) / 100,
+          optimal: Math.round(accuracyPick.optimal * 100) / 100,
+          ...(accuracyTied ? { tiedWith: accuracyTied } : {}),
         } : null;
       }
 
@@ -365,30 +393,41 @@ export async function onRequestGet(context) {
       // The team with the LOWEST optimal lineup — worst possible MPF.
       let worstOptimalResult = null;
       if (!isBestBall) {
-        let worstOptimal = { optimal: Infinity, roster: null };
+        let worstOptimal = { optimal: Infinity, tied: [] };
         matchups.forEach(m => {
           const pp = m.players_points || {};
           const optimalPts = computePositionalOptimal(pp, positionMap, rosterPositions, nflStats);
 
-          if (optimalPts < worstOptimal.optimal && optimalPts > 0) {
-            worstOptimal = { optimal: optimalPts, roster: rosterMap[m.roster_id] || null };
+          const entry = { roster: rosterMap[m.roster_id] || null, optimal: optimalPts };
+          if (optimalPts > 0 && optimalPts < worstOptimal.optimal) {
+            worstOptimal = { optimal: optimalPts, tied: [entry] };
+          } else if (optimalPts > 0 && optimalPts === worstOptimal.optimal) {
+            worstOptimal.tied.push(entry);
           }
         });
+        const worstPick = worstOptimal.tied.length > 0
+          ? worstOptimal.tied[Math.floor(Math.random() * worstOptimal.tied.length)]
+          : null;
+        const worstTied = worstOptimal.tied.length > 1
+          ? worstOptimal.tied.filter(t => t.roster).map(t => ({ ownerId: t.roster.ownerId, character: t.roster.character, ownerName: t.roster.ownerName }))
+          : null;
 
-        worstOptimalResult = worstOptimal.roster ? {
-          ownerId: worstOptimal.roster.ownerId,
-          character: worstOptimal.roster.character,
-          ownerName: worstOptimal.roster.ownerName,
+        worstOptimalResult = worstPick?.roster ? {
+          ownerId: worstPick.roster.ownerId,
+          character: worstPick.roster.character,
+          ownerName: worstPick.roster.ownerName,
           optimal: Math.round(worstOptimal.optimal * 100) / 100,
+          ...(worstTied ? { tiedWith: worstTied } : {}),
         } : null;
       }
 
       results[cupKey] = {
-        marginOfVictory: biggestMargin.winner ? {
-          ownerId: biggestMargin.winner.ownerId,
-          character: biggestMargin.winner.character,
-          ownerName: biggestMargin.winner.ownerName,
+        marginOfVictory: marginPick ? {
+          ownerId: marginPick.ownerId,
+          character: marginPick.character,
+          ownerName: marginPick.ownerName,
           margin: Math.round(biggestMargin.margin * 100) / 100,
+          ...(marginTied ? { tiedWith: marginTied } : {}),
         } : null,
         topPlayerScorer: topPlayerScorerResult,
         bestRosterAccuracy: bestAccuracyResult,

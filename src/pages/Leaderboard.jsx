@@ -1,53 +1,304 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import LoadingSpinner from '../components/LoadingSpinner';
-import CharacterBadge, { CharacterInline } from '../components/CharacterBadge';
+import CharacterBadge from '../components/CharacterBadge';
 import PlaceBadge, { getOrdinal } from '../components/PlaceBadge';
-import { LEAGUES, TIER_CONFIG } from '../data/leagueConfig';
-import { CheckeredFlagSVG } from '../components/RacingDecorations';
+import { LEAGUES, CHARACTER_THEMES, CHARACTER_IMAGES, TIER_CONFIG } from '../data/leagueConfig';
 import RaceTrack from '../components/RaceTrack';
 import { api } from '../hooks/useApi';
 
-function CupChip({ cupKey, cupInfo }) {
-  const cup = LEAGUES[cupKey];
-  if (!cup || !cupInfo) return <span className="text-gray-600 text-xs">—</span>;
+// ─── Score helpers ───
+function getScore(team, mode) {
+  if (mode === 'regular') return team.totalRegPoints || 0;
+  if (mode === 'playoff') return team.totalPlayoffPoints || 0;
+  return team.totalCupPoints || 0;
+}
+
+function getRankDelta(team, sorted) {
+  // previousPlace is based on the order before bonus/playoff — approximate via regPoints rank
+  // For now, compare current place to index position (will show — if no movement data)
+  return 0;
+}
+
+// ─── Podium Section (illustrated stage) ───
+function PodiumScene({ top3, mode, selected, onSelect }) {
+  // Display order: 2nd, 1st, 3rd
+  const displayOrder = [top3[1], top3[0], top3[2]];
+  const placeLabels = [2, 1, 3];
+  const heights = ['87px', '126px', '70px'];
+  const medalColors = ['var(--medal-silver)', 'var(--medal-gold)', 'var(--medal-bronze)'];
+
   return (
-    <div className="flex flex-col items-center gap-0.5 bg-mk-darker rounded-lg px-2 py-1.5 text-xs min-w-[60px]">
-      <div className="flex items-center gap-1">
-        <span className="text-gray-400">{getOrdinal(cupInfo.regRank)}</span>
-        {cupInfo.playoffPlace && <span className="text-gray-500">→ {getOrdinal(cupInfo.playoffPlace)}</span>}
-      </div>
-      <div className="flex items-center gap-1">
-        <span className="font-bold text-white">{cupInfo.cupPoints}</span>
-        <span className="text-gray-500 text-[10px] hidden sm:inline">
-          ({cupInfo.regPoints}+{cupInfo.playoffPoints})
+    <section
+      className="relative overflow-hidden rounded-2xl border border-[#4265a9] min-h-[460px] px-5 pt-5 pb-0"
+      style={{
+        background: `linear-gradient(to bottom, rgba(5,10,32,.1), rgba(5,10,32,.02) 45%, rgba(5,10,32,.05)), url('/leaderboard/podium-stage.webp') center bottom/cover no-repeat`,
+        boxShadow: '0 22px 48px #0008, inset 0 0 30px #08142d',
+      }}
+    >
+      {/* Scene header */}
+      <div className="relative z-10 flex justify-between items-center gap-3 mb-2" style={{ textShadow: '0 2px 8px #000' }}>
+        <h2 className="text-[13px] sm:text-[15px] font-black tracking-[0.12em] uppercase text-white bg-[#09112bbd] border border-[#5c74a9] px-3 py-2 rounded-[10px]">
+          Championship Podium
+        </h2>
+        <span className="text-[11px] text-[#a8f2c4] font-black tracking-[0.12em] bg-[#09112bbd] px-3 py-2 rounded-[10px] flex items-center gap-2">
+          <span className="w-[7px] h-[7px] bg-[#42e888] rounded-full shadow-[0_0_9px_#42e888] inline-block" />
+          2026 Standings
         </span>
       </div>
+
+      {/* Podium entries */}
+      <div className="relative grid grid-cols-3 items-end gap-0 min-h-[394px] max-w-[810px] mx-auto">
+        {displayOrder.map((team, i) => {
+          if (!team) return <div key={i} />;
+          const place = placeLabels[i];
+          const theme = CHARACTER_THEMES[team.character] || {};
+          const avatarUrl = CHARACTER_IMAGES[team.character];
+          const medalColor = place === 1 ? '#ffd22e' : place === 2 ? '#c7d5e7' : '#f5a25c';
+          const isSelected = selected === team.ownerId;
+          const score = getScore(team, mode);
+
+          return (
+            <button
+              key={team.ownerId}
+              type="button"
+              className="relative z-[1] border-0 bg-none text-inherit p-0 min-w-0 text-center cursor-pointer self-end group"
+              onClick={() => onSelect(team.ownerId)}
+              aria-pressed={isSelected}
+              aria-label={`${place} place: ${team.character}, ${score} points`}
+            >
+              <div
+                className="flex flex-col items-center gap-1 rounded-[14px] transition-transform group-hover:-translate-y-1.5 mx-[7%] p-2.5 sm:p-3"
+                style={{
+                  background: 'linear-gradient(160deg, #0a112de8, #172a58e0)',
+                  border: `1px solid ${medalColor}bf`,
+                  boxShadow: `0 9px 30px #0009, 0 0 25px ${medalColor}2e`,
+                }}
+              >
+                {/* Avatar */}
+                <div
+                  className={`rounded-full overflow-hidden flex-shrink-0 ${place === 1 ? 'w-[76px] h-[76px] sm:w-[76px] sm:h-[76px]' : 'w-[60px] h-[60px]'}`}
+                  style={{
+                    border: `3px solid ${medalColor}`,
+                    boxShadow: `0 0 18px ${medalColor}a6`,
+                    background: `radial-gradient(circle at 35% 25%, #fff5, ${theme.primary || '#326af5'} 50%, #171a3d)`,
+                  }}
+                >
+                  {avatarUrl ? (
+                    <img src={avatarUrl} alt={team.character} className="w-full h-full object-cover object-center" loading="eager" />
+                  ) : (
+                    <span className="flex items-center justify-center w-full h-full text-white font-black text-xl">
+                      {theme.initial || team.character.slice(0, 2)}
+                    </span>
+                  )}
+                </div>
+
+                {/* Name & manager */}
+                <div className="font-black text-[clamp(12px,1.4vw,17px)] text-white whitespace-nowrap overflow-hidden text-ellipsis max-w-full">
+                  {team.character}
+                </div>
+                <div className="text-[11px] text-[#d3dcfa] hidden sm:block">{team.ownerName}</div>
+
+                {/* Score */}
+                <div className="font-black text-[clamp(22px,2.6vw,30px)] leading-none tabular-nums" style={{ color: medalColor }}>
+                  {score}
+                  <span className="text-[10px] text-[#cbd4ed] tracking-[0.1em] ml-1">PTS</span>
+                </div>
+              </div>
+
+              {/* Place number block (transparent over stage art) */}
+              <div className="block" style={{ height: heights[i] }}>
+                <strong
+                  className="inline-block mt-[7px] font-black text-[24px] sm:text-[24px]"
+                  style={{ color: medalColor, textShadow: '0 3px 5px #000, 0 0 10px #000' }}
+                >
+                  {place}
+                </strong>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+// ─── Score Toggle ───
+function ScoreToggle({ mode, setMode }) {
+  const modes = [
+    { key: 'total', label: 'Total' },
+    { key: 'regular', label: 'Regular' },
+    { key: 'playoff', label: 'Playoff' },
+  ];
+  return (
+    <div className="flex bg-[#0b1128] border border-[#303a66] p-1 rounded-xl">
+      {modes.map(m => (
+        <button
+          key={m.key}
+          type="button"
+          onClick={() => setMode(m.key)}
+          className={`border-0 rounded-[9px] px-3 py-2.5 font-extrabold text-sm transition-all ${
+            mode === m.key
+              ? 'bg-[#167bc2] text-white shadow-[0_2px_12px_#168aca66]'
+              : 'bg-transparent text-[#a0a9c5] hover:text-white'
+          }`}
+          aria-pressed={mode === m.key}
+        >
+          {m.label}
+        </button>
+      ))}
     </div>
   );
 }
 
-// ─── Mobile-friendly leaderboard card (replaces table on small screens) ───
-function LeaderboardCard({ team, place }) {
-  const rowBorder = place === 1 ? 'border-mk-gold/50' : place === 2 ? 'border-mk-silver/50' : place === 3 ? 'border-mk-bronze/50' : 'border-white/5';
-  const rowBg = place === 1 ? 'bg-gradient-to-r from-mk-gold/10 to-transparent' : place === 2 ? 'bg-gradient-to-r from-mk-silver/10 to-transparent' : place === 3 ? 'bg-gradient-to-r from-mk-bronze/10 to-transparent' : '';
+// ─── Standings Table Row ───
+function StandingsRow({ team, rank, maxScore, mode, isSelected, onSelect }) {
+  const theme = CHARACTER_THEMES[team.character] || {};
+  const score = getScore(team, mode);
+  const barWidth = Math.max(3, (score / maxScore) * 100);
+  const avatarUrl = CHARACTER_IMAGES[team.character];
+
   return (
-    <div className={`rounded-xl border ${rowBorder} ${rowBg} p-3 flex items-center gap-3`}>
-      <PlaceBadge place={place} size="sm" />
-      <CharacterBadge character={team.character} size="sm" />
-      <div className="flex-1 min-w-0">
-        <p className="font-bold text-white text-sm truncate">{team.character}</p>
-        <p className="text-[11px] text-gray-500 truncate">{team.ownerName}</p>
+    <button
+      type="button"
+      onClick={() => onSelect(team.ownerId)}
+      className={`w-full border rounded-[10px] grid items-center gap-2 px-3 py-2.5 text-left min-h-[51px] transition-all cursor-pointer ${
+        isSelected
+          ? 'bg-[#1d2a50] border-[#4ca7ed]'
+          : 'bg-[#0d132b] border-transparent hover:bg-[#1d2a50] hover:border-[#4ca7ed]'
+      }`}
+      style={{
+        gridTemplateColumns: '32px 38px minmax(100px, 1fr) 64px 44px',
+        '--racer': theme.primary || '#167bc2',
+      }}
+      aria-pressed={isSelected}
+    >
+      {/* Rank */}
+      <span className={`text-[13px] font-black ${rank <= 3 ? 'text-[#ffd22e]' : 'text-[#a0a9c5]'}`}>
+        {rank}
+      </span>
+
+      {/* Avatar dot */}
+      <div
+        className="w-[31px] h-[31px] rounded-full grid place-items-center text-[11px] font-black border-2 border-white/25 overflow-hidden"
+        style={{ background: theme.primary || '#167bc2' }}
+      >
+        {avatarUrl ? (
+          <img src={avatarUrl} alt="" className="w-full h-full object-cover" loading="lazy" />
+        ) : (
+          <span className="text-white">{theme.initial || team.character.slice(0, 2)}</span>
+        )}
       </div>
-      <div className="text-right shrink-0">
-        <p className="font-display text-lg text-white">{team.totalCupPoints}</p>
-        <div className="flex gap-1.5 justify-end mt-0.5">
-          {['mushroom', 'flower', 'star'].map(k => {
-            const c = team.cups[k];
-            return c ? <span key={k} className="text-[10px] text-gray-500">{LEAGUES[k].emoji}{c.cupPoints}</span> : null;
-          })}
+
+      {/* Name + bar */}
+      <div className="min-w-0">
+        <span className="font-black text-white text-sm block overflow-hidden text-ellipsis whitespace-nowrap">
+          {team.character}
+          <small className="block text-[#a0a9c5] font-medium text-[10px]">{team.ownerName}</small>
+        </span>
+        <div className="h-2 rounded-full bg-[#283355] overflow-hidden mt-1">
+          <div
+            className="h-full rounded-full"
+            style={{
+              width: `${barWidth}%`,
+              background: `linear-gradient(90deg, ${theme.primary || '#167bc2'}, color-mix(in srgb, ${theme.primary || '#167bc2'} 40%, white))`,
+            }}
+          />
         </div>
       </div>
+
+      {/* Points */}
+      <span className="text-right font-black tabular-nums text-white text-sm">{score}</span>
+
+      {/* Delta placeholder */}
+      <span className="text-right text-[#6ee5a0] text-[11px] font-black hidden sm:block">—</span>
+    </button>
+  );
+}
+
+// ─── Racer Detail Sidebar ───
+function RacerDetail({ team, leaderboard, mode }) {
+  if (!team) {
+    return (
+      <div className="rounded-2xl border border-[#3e5988] p-5 min-h-[305px]"
+        style={{ background: 'linear-gradient(165deg, #1b2b53, #12172f 65%)' }}>
+        <p className="text-[#a0a9c5] text-center py-8">Select a racer for details</p>
+      </div>
+    );
+  }
+
+  const theme = CHARACTER_THEMES[team.character] || {};
+  const avatarUrl = CHARACTER_IMAGES[team.character];
+  const place = leaderboard.findIndex(t => t.ownerId === team.ownerId) + 1;
+  const slug = team.character.toLowerCase().replace(/\s+/g, '-');
+
+  return (
+    <div
+      className="rounded-2xl border border-[#3e5988] p-5 min-h-[305px]"
+      style={{ background: 'linear-gradient(165deg, #1b2b53, #12172f 65%)' }}
+      aria-live="polite"
+    >
+      <p className="text-[12px] font-black text-[#39b8ff] tracking-[0.2em] uppercase">Racer Telemetry</p>
+
+      {/* Avatar + name */}
+      <div className="flex items-center gap-3 my-5">
+        <div
+          className="w-[58px] h-[58px] rounded-full overflow-hidden flex-shrink-0 grid place-items-center"
+          style={{
+            background: `radial-gradient(circle at 35% 25%, #fff5, ${theme.primary || '#326af5'} 50%, #171a3d)`,
+            border: `2px solid ${theme.primary || '#326af5'}`,
+          }}
+        >
+          {avatarUrl ? (
+            <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
+          ) : (
+            <span className="text-white font-black text-lg">{theme.initial || '?'}</span>
+          )}
+        </div>
+        <div>
+          <div className="font-black text-xl text-white">{team.character}</div>
+          <div className="text-[12px] text-[#a0a9c5]">{team.ownerName}</div>
+        </div>
+      </div>
+
+      <h2 className="text-base uppercase tracking-[0.1em] font-black text-white mb-2">
+        Position {place} of {leaderboard.length}
+      </h2>
+
+      {/* Metrics */}
+      {[
+        { label: 'Regular points', value: team.totalRegPoints || 0 },
+        { label: 'Playoff points', value: team.totalPlayoffPoints || 0 },
+        { label: 'Bonus points', value: `+${team.bonusPoints || 0}` },
+        { label: 'Overall total', value: team.totalCupPoints || 0 },
+      ].map(m => (
+        <div key={m.label} className="flex justify-between border-t border-white/10 py-3 text-[13px]">
+          <span className="text-[#a0a9c5]">{m.label}</span>
+          <strong className="text-white tabular-nums">{m.value}</strong>
+        </div>
+      ))}
+
+      {/* Per-cup breakdown */}
+      <div className="mt-2 space-y-1.5">
+        {['mushroom', 'flower', 'star'].map(k => {
+          const c = team.cups?.[k];
+          if (!c) return null;
+          const cup = LEAGUES[k];
+          return (
+            <div key={k} className="flex items-center justify-between text-[11px] px-2 py-1.5 bg-white/5 rounded-lg">
+              <span className="text-[#a0a9c5]">{cup.emoji} {cup.name}</span>
+              <span className="text-white font-bold">{c.cupPoints} pts</span>
+            </div>
+          );
+        })}
+      </div>
+
+      <Link
+        to={`/racer/${slug}`}
+        className="block text-center no-underline bg-[#1785d1] text-white font-black rounded-[10px] py-3 mt-4 hover:bg-[#1f96e6] transition-colors"
+      >
+        Open Racer Profile
+      </Link>
     </div>
   );
 }
@@ -64,7 +315,6 @@ function ActivitySidebar() {
       .finally(() => setLoading(false));
   }, []);
 
-  // Show earned, deploy, and hold events — filter out departed characters
   const DEPARTED_CHARACTERS = new Set(['Koopa Troopa', 'King Boo OG']);
   const visibleFeed = feed
     .filter(e => (e.type === 'earned' || e.type === 'deploy' || e.type === 'hold') && !DEPARTED_CHARACTERS.has(e.character))
@@ -83,18 +333,19 @@ function ActivitySidebar() {
   };
 
   return (
-    <div className="bg-mk-dark rounded-2xl border border-white/10 p-3 sm:p-4 h-fit lg:sticky lg:top-20">
-      <div className="flex items-center gap-2 mb-3 sm:mb-4">
+    <div className="rounded-2xl border border-[#3e5988] p-4 mt-4"
+      style={{ background: 'linear-gradient(165deg, #1b2b53, #12172f 65%)' }}>
+      <div className="flex items-center gap-2 mb-4">
         <span className="text-sm">📡</span>
-        <h3 className="font-display text-[10px] sm:text-xs text-mk-blue tracking-widest">RACE ACTIVITY</h3>
+        <h3 className="font-black text-[10px] sm:text-xs text-[#39b8ff] tracking-[0.25em] uppercase">Race Activity</h3>
       </div>
 
       {loading ? (
-        <p className="text-gray-500 text-xs text-center py-6">Loading...</p>
+        <p className="text-[#a0a9c5] text-xs text-center py-6">Loading...</p>
       ) : visibleFeed.length === 0 ? (
-        <p className="text-gray-600 text-xs text-center py-6">No activity yet — season hasn't started!</p>
+        <p className="text-gray-600 text-xs text-center py-6">No activity yet</p>
       ) : (
-        <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1 scrollbar-thin">
+        <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1">
           {visibleFeed.map((entry, i) => (
             <div key={i} className="flex items-start gap-2.5 py-2 border-b border-white/5 last:border-0">
               <div className="flex-shrink-0 mt-0.5">
@@ -105,7 +356,7 @@ function ActivitySidebar() {
                   <p className="text-xs text-gray-300">
                     <span className="font-bold text-white">{entry.character}</span>
                     {' '}earned{' '}
-                    <span className="text-mk-gold font-semibold">{entry.count} power-up{entry.count > 1 ? 's' : ''}</span>
+                    <span className="text-[#ffd22e] font-semibold">{entry.count} power-up{entry.count > 1 ? 's' : ''}</span>
                     {' '}<span className="text-gray-600">🔒</span>
                   </p>
                 )}
@@ -118,9 +369,6 @@ function ActivitySidebar() {
                       <span className={tierCfg.textClass}>{entry.powerUp}</span>
                       {entry.targetCharacter && (
                         <span> on <span className="text-red-400">{entry.targetCharacter}</span></span>
-                      )}
-                      {entry.shotResults && (
-                        <span className="text-gray-500"> ({entry.shotResults.totalImpact > 0 ? '💥' : '💨'} {entry.shotResults.totalImpact} pts)</span>
                       )}
                     </p>
                   );
@@ -147,243 +395,239 @@ function ActivitySidebar() {
   );
 }
 
-// ─── Week 1 Kickoff Countdown ───
-function KickoffCountdown() {
-  // Week 1 TNF: Sept 10, 2026 at 8:15 PM ET
-  const KICKOFF = new Date('2026-09-10T20:15:00-04:00').getTime();
-  const [now, setNow] = useState(Date.now());
-
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
-
-  const diff = KICKOFF - now;
-  if (diff <= 0) return null; // season started, hide countdown
-
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-  const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-  const units = [
-    { label: 'DAYS', value: days },
-    { label: 'HRS', value: hours },
-    { label: 'MIN', value: minutes },
-    { label: 'SEC', value: seconds },
-  ];
+// ─── Mobile Leaderboard Card ───
+function LeaderboardCard({ team, place, mode, isSelected, onSelect }) {
+  const theme = CHARACTER_THEMES[team.character] || {};
+  const avatarUrl = CHARACTER_IMAGES[team.character];
+  const score = getScore(team, mode);
+  const medalColor = place === 1 ? '#ffd22e' : place === 2 ? '#c7d5e7' : place === 3 ? '#f5a25c' : null;
 
   return (
-    <div className="mb-6 md:mb-8">
-      <div className="relative overflow-hidden rounded-2xl border border-mk-gold/30 bg-gradient-to-r from-mk-gold/5 via-mk-darker to-mk-gold/5 p-4 sm:p-6">
-        {/* Animated background glow */}
-        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-mk-gold/5 to-transparent animate-pulse pointer-events-none" />
-
-        <div className="relative text-center">
-          <p className="text-[10px] sm:text-xs text-mk-gold/80 uppercase tracking-[0.25em] font-bold mb-2 sm:mb-3">
-            Week 1 Kickoff
-          </p>
-
-          <div className="flex justify-center gap-2 sm:gap-4">
-            {units.map(u => (
-              <div key={u.label} className="flex flex-col items-center">
-                <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-xl bg-mk-darker/80 border border-mk-gold/20 flex items-center justify-center shadow-lg shadow-mk-gold/5">
-                  <span className="font-display text-xl sm:text-3xl text-white tabular-nums">
-                    {String(u.value).padStart(2, '0')}
-                  </span>
-                </div>
-                <span className="text-[9px] sm:text-[10px] text-gray-500 mt-1 font-bold tracking-wider">{u.label}</span>
-              </div>
-            ))}
-          </div>
-
-          <p className="text-[10px] text-gray-600 mt-3">
-            Sept 10, 2026 - 8:15 PM ET
-          </p>
-        </div>
+    <button
+      type="button"
+      onClick={() => onSelect(team.ownerId)}
+      className={`w-full rounded-xl border p-3 flex items-center gap-3 transition-all text-left ${
+        isSelected ? 'bg-[#1d2a50] border-[#4ca7ed]' : 'bg-[#0d132b] border-white/5 hover:bg-[#1d2a50]'
+      } ${medalColor ? '' : ''}`}
+      style={medalColor ? { borderColor: `${medalColor}50` } : undefined}
+    >
+      <span className={`text-sm font-black w-6 text-center ${place <= 3 ? 'text-[#ffd22e]' : 'text-[#a0a9c5]'}`}>
+        {place}
+      </span>
+      <div
+        className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0"
+        style={{
+          background: `radial-gradient(circle at 35% 25%, #fff5, ${theme.primary || '#326af5'} 50%, #171a3d)`,
+          border: `2px solid ${medalColor || theme.primary || '#444'}`,
+        }}
+      >
+        {avatarUrl ? (
+          <img src={avatarUrl} alt="" className="w-full h-full object-cover" loading="lazy" />
+        ) : (
+          <span className="flex items-center justify-center w-full h-full text-white font-black text-xs">
+            {theme.initial || '?'}
+          </span>
+        )}
       </div>
-    </div>
+      <div className="flex-1 min-w-0">
+        <p className="font-bold text-white text-sm truncate">{team.character}</p>
+        <p className="text-[10px] text-[#a0a9c5] truncate">{team.ownerName}</p>
+      </div>
+      <div className="text-right shrink-0">
+        <p className="font-black text-lg text-white tabular-nums">{score}</p>
+      </div>
+    </button>
   );
 }
 
+// ─── Main Page ───
 export default function Leaderboard({ sleeper }) {
   const { data, loading, lastUpdated, refresh } = sleeper;
+  const [mode, setMode] = useState('total');
+  const [selected, setSelected] = useState(null);
+  const [query, setQuery] = useState('');
+
+  // Sort leaderboard by current mode
+  const leaderboard = data?.leaderboard || [];
+
+  const sorted = [...leaderboard].sort((a, b) => getScore(b, mode) - getScore(a, mode));
+  const maxScore = Math.max(1, ...sorted.map(t => getScore(t, mode)));
+
+  // Auto-select first if nothing selected
+  const selectedId = selected || sorted[0]?.ownerId;
+  const selectedTeam = sorted.find(t => t.ownerId === selectedId);
+
+  // Filter by search
+  const filtered = sorted.filter(t =>
+    `${t.character} ${t.ownerName}`.toLowerCase().includes(query.toLowerCase())
+  );
+
+  const { mvpWinners, teamTopSpeed } = data || {};
 
   if (loading || !data) return <LoadingSpinner message="Loading leaderboard from Sleeper..." />;
 
-  const { leaderboard, mvpWinners, teamTopSpeed } = data;
-
   return (
-    <div className="flex flex-col lg:flex-row gap-6">
-      {/* Main leaderboard column */}
-      <div className="flex-1 min-w-0">
-
-      {/* Preseason countdown */}
-      <KickoffCountdown />
-
+    <div>
       {/* Header */}
-      <div className="text-center mb-6 md:mb-8">
-        <div className="flex justify-center mb-2 md:mb-3">
-          <CheckeredFlagSVG width={40} height={40} className="animate-float md:w-[52px] md:h-[52px]" />
+      <header className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 flex-wrap mb-6">
+        <div>
+          <div className="flex items-center gap-3 mb-1">
+            <img src="/leaderboard/logo.webp" alt="Mario Kart Cup" className="w-[170px] max-h-[57px] object-contain" />
+            <span className="text-[12px] font-black text-[#39b8ff] tracking-[0.12em] uppercase hidden sm:inline">
+              Fantasy Football 2026
+            </span>
+          </div>
+          <h1 className="font-display text-[clamp(28px,4vw,52px)] text-white leading-none tracking-tight">
+            Fantasy Football Race
+          </h1>
+          <p className="text-[#a0a9c5] text-sm mt-1">
+            Mario Kart Cup standings — every fantasy point moves the grid.
+          </p>
         </div>
-        <h2 className="font-display text-base sm:text-xl md:text-2xl rainbow-text mb-1 md:mb-2">OVERALL CUP LEADERBOARD</h2>
-        <p className="text-gray-400 text-xs sm:text-sm font-body px-4">
-          Regular season + playoff points across all three cups
-        </p>
-        <div className="flex items-center justify-center gap-3 mt-3">
-          <button onClick={refresh} className="px-4 py-2 text-xs bg-mk-blue/20 text-mk-blue border border-mk-blue/40 rounded-full hover:bg-mk-blue/30 transition-all font-semibold active:scale-95">
+        <div className="flex gap-2 flex-wrap items-center">
+          <ScoreToggle mode={mode} setMode={setMode} />
+          <input
+            type="search"
+            placeholder="Find a racer"
+            aria-label="Find a racer"
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            className="border border-[#303a66] bg-[#111933] text-white rounded-[9px] px-3 py-2.5 font-extrabold text-sm min-w-[155px] placeholder:text-[#a0a9c5] focus:outline-none focus:ring-2 focus:ring-[#ffd22e] focus:ring-offset-2 focus:ring-offset-[#090d20]"
+          />
+          <button
+            onClick={refresh}
+            className="px-4 py-2.5 text-xs bg-[#167bc2] text-white rounded-[9px] font-extrabold hover:bg-[#1f96e6] transition-colors active:scale-95"
+          >
             🔄 Refresh
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Podium */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-3 md:gap-6 mb-6 md:mb-8 max-w-3xl mx-auto">
-        {[1, 0, 2].map((displayIdx) => {
-          const team = leaderboard[displayIdx];
-          if (!team) return null;
-          const isPrimary = displayIdx === 0;
-          const borderColors = ['border-mk-gold animate-pulse-gold', 'border-mk-silver', 'border-mk-bronze'];
-          const bgColors = ['bg-gradient-to-b from-mk-gold/10 to-transparent', 'bg-gradient-to-b from-mk-silver/10 to-transparent', 'bg-gradient-to-b from-mk-bronze/10 to-transparent'];
-          return (
-            <div key={team.ownerId} className={`relative rounded-xl sm:rounded-2xl border-2 ${borderColors[team.place - 1]} ${bgColors[team.place - 1]} p-2 sm:p-4 md:p-6 text-center ${isPrimary ? 'md:-mt-4' : 'mt-2 sm:mt-4'}`}>
-              <PlaceBadge place={team.place} size="lg" />
-              <div className="mt-2 sm:mt-3 flex justify-center">
-                <CharacterBadge character={team.character} size={isPrimary ? 'lg' : 'md'} />
-              </div>
-              <h3 className="font-body font-bold text-[11px] sm:text-sm md:text-base mt-2 sm:mt-3 text-white leading-tight">{team.character}</h3>
-              <p className="text-[10px] sm:text-xs text-gray-400 mt-0.5 truncate">{team.ownerName}</p>
-              <div className="mt-2 sm:mt-3">
-                <span className="font-display text-base sm:text-lg md:text-2xl text-white">{team.totalCupPoints}</span>
-                <div className="text-[9px] sm:text-[10px] text-gray-500 mt-1 space-y-0.5">
-                  <div className="hidden sm:block">Reg: {team.totalRegPoints} | Playoff: {team.totalPlayoffPoints}</div>
-                  {team.bonusPoints > 0 && <div className="text-mk-gold">+{team.bonusPoints} bonus</div>}
+      {/* Main layout: content + sidebar */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_310px] gap-5">
+        {/* Main column */}
+        <div className="min-w-0">
+          {/* Podium scene */}
+          <PodiumScene
+            top3={sorted.slice(0, 3)}
+            mode={mode}
+            selected={selectedId}
+            onSelect={setSelected}
+          />
+
+          {/* Race Track Animation */}
+          <div className="my-5">
+            <RaceTrack leaderboard={leaderboard} />
+          </div>
+
+          {/* Bonus callouts */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
+            {mvpWinners?.length > 0 && (
+              <div className="bg-[#0d132b] rounded-xl border border-purple-500/30 p-4 flex items-center gap-3">
+                <span className="text-2xl">🏅</span>
+                <div>
+                  <p className="text-xs text-purple-400 font-bold uppercase">Regular Season MVP (+50)</p>
+                  <p className="text-sm text-white font-bold">
+                    {mvpWinners.map(m => m.character).join(' & ')}
+                    <span className="text-[#a0a9c5] font-normal ml-1">({mvpWinners[0].wins}W aggregate)</span>
+                  </p>
                 </div>
               </div>
+            )}
+            {teamTopSpeed && (
+              <div className="bg-[#0d132b] rounded-xl border border-[#ffd22e]/30 p-4 flex items-center gap-3">
+                <span className="text-2xl">⚡</span>
+                <div>
+                  <p className="text-xs text-[#ffd22e] font-bold uppercase">Team Top Speed (+5)</p>
+                  <p className="text-sm text-white font-bold">
+                    {teamTopSpeed.character}
+                    <span className="text-[#a0a9c5] font-normal ml-1">({teamTopSpeed.points?.toFixed(2)} pts, {LEAGUES[teamTopSpeed.cup]?.emoji})</span>
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Quick-link tiles */}
+          <div className="grid grid-cols-2 gap-3 mb-5">
+            <Link
+              to="/rankings"
+              className="group bg-[#0d132b] rounded-xl border border-[#39b8ff]/30 hover:border-[#39b8ff]/60 p-4 flex items-center gap-3 transition-all hover:shadow-lg hover:shadow-[#39b8ff]/10"
+            >
+              <span className="text-2xl group-hover:scale-110 transition-transform">⚡</span>
+              <div>
+                <p className="text-sm font-bold text-white group-hover:text-[#39b8ff] transition-colors">Power Rankings</p>
+                <p className="text-[11px] text-[#a0a9c5]">Who's really the best?</p>
+              </div>
+            </Link>
+            <Link
+              to="/sacko"
+              className="group bg-[#0d132b] rounded-xl border border-[#ff536b]/30 hover:border-[#ff536b]/60 p-4 flex items-center gap-3 transition-all hover:shadow-lg hover:shadow-[#ff536b]/10"
+            >
+              <span className="text-2xl group-hover:scale-110 transition-transform">🍌</span>
+              <div>
+                <p className="text-sm font-bold text-white group-hover:text-[#ff536b] transition-colors">Sacko Watch</p>
+                <p className="text-[11px] text-[#a0a9c5]">Who's in danger?</p>
+              </div>
+            </Link>
+          </div>
+
+          {/* Standings table — desktop */}
+          <section className="hidden md:block bg-[#141a34] border border-[#303a66] rounded-[20px] p-5 overflow-hidden">
+            <div className="flex justify-between items-center gap-3 mb-4">
+              <h2 className="text-base font-black uppercase tracking-[0.1em] text-white">Race Standings</h2>
+              <span className="text-[#a0a9c5] text-[12px]">Select a racer for details</span>
             </div>
-          );
-        })}
-      </div>
-
-      {/* Race Track Animation */}
-      <div className="mb-6 md:mb-8 max-w-3xl mx-auto">
-        <RaceTrack leaderboard={leaderboard} />
-      </div>
-
-      {/* Bonus callouts */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6 max-w-2xl mx-auto">
-        {mvpWinners?.length > 0 && (
-          <div className="bg-mk-dark rounded-xl border border-purple-500/30 p-4 flex items-center gap-3">
-            <span className="text-2xl">🏅</span>
-            <div>
-              <p className="text-xs text-purple-400 font-bold uppercase">Regular Season MVP (+50)</p>
-              <p className="text-sm text-white font-bold">
-                {mvpWinners.map(m => m.character).join(' & ')}
-                <span className="text-gray-400 font-normal ml-1">({mvpWinners[0].wins}W aggregate)</span>
-              </p>
-            </div>
-          </div>
-        )}
-        {teamTopSpeed && (
-          <div className="bg-mk-dark rounded-xl border border-mk-gold/30 p-4 flex items-center gap-3">
-            <span className="text-2xl">⚡</span>
-            <div>
-              <p className="text-xs text-mk-gold font-bold uppercase">Team Top Speed (+5)</p>
-              <p className="text-sm text-white font-bold">
-                {teamTopSpeed.character}
-                <span className="text-gray-400 font-normal ml-1">({teamTopSpeed.points?.toFixed(2)} pts, {LEAGUES[teamTopSpeed.cup]?.emoji})</span>
-              </p>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Quick-link tiles */}
-      <div className="grid grid-cols-2 gap-3 mb-6 max-w-2xl mx-auto">
-        <Link
-          to="/rankings"
-          className="group bg-mk-dark rounded-xl border border-mk-blue/30 hover:border-mk-blue/60 p-4 flex items-center gap-3 transition-all hover:shadow-lg hover:shadow-mk-blue/10"
-        >
-          <span className="text-2xl group-hover:scale-110 transition-transform">⚡</span>
-          <div>
-            <p className="text-sm font-bold text-white group-hover:text-mk-blue transition-colors">Power Rankings</p>
-            <p className="text-[11px] text-gray-500">Who's really the best?</p>
-          </div>
-        </Link>
-        <Link
-          to="/sacko"
-          className="group bg-mk-dark rounded-xl border border-mk-red/30 hover:border-mk-red/60 p-4 flex items-center gap-3 transition-all hover:shadow-lg hover:shadow-mk-red/10"
-        >
-          <span className="text-2xl group-hover:scale-110 transition-transform">🍌</span>
-          <div>
-            <p className="text-sm font-bold text-white group-hover:text-mk-red transition-colors">Sacko Watch</p>
-            <p className="text-[11px] text-gray-500">Who's in danger?</p>
-          </div>
-        </Link>
-      </div>
-
-      {/* Mobile card list (shown below md) */}
-      <div className="md:hidden space-y-2">
-        {leaderboard.map((team) => (
-          <LeaderboardCard key={team.ownerId} team={team} place={team.place} />
-        ))}
-      </div>
-
-      {/* Desktop table (hidden on mobile) */}
-      <div className="hidden md:block bg-mk-dark rounded-2xl border border-white/10 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-white/10">
-                <th className="text-left py-3 px-3 text-xs font-bold text-gray-400 uppercase">#</th>
-                <th className="text-left py-3 px-3 text-xs font-bold text-gray-400 uppercase">Team</th>
-                <th className="text-center py-3 px-2 text-xs font-bold text-gray-400 uppercase">🍄 Cup</th>
-                <th className="text-center py-3 px-2 text-xs font-bold text-gray-400 uppercase">🌼 Cup</th>
-                <th className="text-center py-3 px-2 text-xs font-bold text-gray-400 uppercase">⭐ Cup</th>
-                <th className="text-center py-3 px-2 text-xs font-bold text-gray-400 uppercase">Bonus</th>
-                <th className="text-right py-3 px-3 text-xs font-bold text-gray-400 uppercase">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {leaderboard.map((team, i) => {
-                const rowClass = i === 0 ? 'gold-row' : i === 1 ? 'silver-row' : i === 2 ? 'bronze-row' : '';
+            <div className="grid gap-1.5">
+              {filtered.map((team, i) => {
+                const rank = sorted.indexOf(team) + 1;
                 return (
-                  <tr key={team.ownerId} className={`border-b border-white/5 hover:bg-white/5 transition-colors ${rowClass}`}>
-                    <td className="py-3 px-3"><PlaceBadge place={team.place} size="sm" /></td>
-                    <td className="py-3 px-3">
-                      <CharacterInline character={team.character} ownerName={team.ownerName} />
-                    </td>
-                    <td className="py-3 px-2"><CupChip cupKey="mushroom" cupInfo={team.cups.mushroom} /></td>
-                    <td className="py-3 px-2"><CupChip cupKey="flower" cupInfo={team.cups.flower} /></td>
-                    <td className="py-3 px-2"><CupChip cupKey="star" cupInfo={team.cups.star} /></td>
-                    <td className="py-3 px-2 text-center">
-                      {team.bonusPoints > 0 ? (
-                        <span className="text-mk-gold font-bold text-sm">+{team.bonusPoints}</span>
-                      ) : (
-                        <span className="text-gray-600 text-xs">—</span>
-                      )}
-                    </td>
-                    <td className="py-3 px-3 text-right">
-                      <span className="font-display text-base md:text-lg text-white">{team.totalCupPoints}</span>
-                    </td>
-                  </tr>
+                  <StandingsRow
+                    key={team.ownerId}
+                    team={team}
+                    rank={rank}
+                    maxScore={maxScore}
+                    mode={mode}
+                    isSelected={team.ownerId === selectedId}
+                    onSelect={setSelected}
+                  />
                 );
               })}
-            </tbody>
-          </table>
+              {filtered.length === 0 && (
+                <div className="py-6 text-center text-[#a0a9c5]">No racers match that search.</div>
+              )}
+            </div>
+          </section>
+
+          {/* Standings — mobile cards */}
+          <div className="md:hidden space-y-2">
+            {filtered.map((team) => {
+              const rank = sorted.indexOf(team) + 1;
+              return (
+                <LeaderboardCard
+                  key={team.ownerId}
+                  team={team}
+                  place={rank}
+                  mode={mode}
+                  isSelected={team.ownerId === selectedId}
+                  onSelect={setSelected}
+                />
+              );
+            })}
+          </div>
+
+          {lastUpdated && (
+            <p className="text-center text-xs text-[#a0a9c5] mt-4">
+              Live from Sleeper API • {lastUpdated.toLocaleString()}
+            </p>
+          )}
         </div>
-      </div>
 
-      {lastUpdated && (
-        <p className="text-center text-xs text-gray-500 mt-4">
-          Live from Sleeper API • {lastUpdated.toLocaleString()}
-        </p>
-      )}
-      </div>
-
-      {/* Activity sidebar */}
-      <div className="w-full lg:w-72 xl:w-80 flex-shrink-0">
-        <ActivitySidebar />
+        {/* Right sidebar */}
+        <aside className="lg:sticky lg:top-5 self-start">
+          <RacerDetail team={selectedTeam} leaderboard={sorted} mode={mode} />
+          <ActivitySidebar />
+        </aside>
       </div>
     </div>
   );

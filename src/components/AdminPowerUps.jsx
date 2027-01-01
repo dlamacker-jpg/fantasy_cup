@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { api } from '../hooks/useApi';
 import { LEAGUES, OWNERS, TIER_CONFIG, POWER_UPS } from '../data/leagueConfig';
 import CharacterBadge from '../components/CharacterBadge';
@@ -6,10 +6,10 @@ import { POWER_UP_ICON_MAP } from '../components/PowerUpIcons';
 import { useAuth } from '../hooks/useAuth';
 
 const criteriaLabels = {
-  marginOfVictory: { label: 'Margin of Victory', emoji: '💥' },
-  topPlayerScorer: { label: 'Top Player Scorer', emoji: '🌟' },
-  bestRosterAccuracy: { label: 'Best Roster Accuracy', emoji: '🎯' },
-  worstOptimalScore: { label: 'Consolation (Worst Optimal)', emoji: '😅' },
+  marginOfVictory: { label: 'Margin of Victory', emoji: '💥', icon: '/icons/margin-of-victory.svg' },
+  topPlayerScorer: { label: 'Top Player Scorer', emoji: '🌟', icon: '/icons/top-player-scorer.svg' },
+  bestRosterAccuracy: { label: 'Best Roster Accuracy', emoji: '🎯', icon: '/icons/roster-accuracy.svg' },
+  worstOptimalScore: { label: 'Consolation (Worst Optimal)', emoji: '😅', icon: '/icons/consolation.svg' },
 };
 
 // ─── Tab 1: Weekly Eligibility + Auto-Roll Trigger ───
@@ -130,7 +130,7 @@ function EligibilityTab() {
                     const winner = cupData[key];
                     return (
                       <div key={key} className="flex items-center gap-2 mb-2">
-                        <span className="text-sm">{meta.emoji}</span>
+                        {meta.icon ? <img src={meta.icon} alt="" className="w-4 h-4" /> : <span className="text-sm">{meta.emoji}</span>}
                         <div className="flex-1">
                           <p className="text-[10px] text-gray-500">{meta.label}</p>
                           {winner ? (
@@ -426,7 +426,7 @@ function FeedTab() {
 const TYPES = ['self-boost', 'offensive', 'defensive', 'offensive-aoe', 'special'];
 
 function ConfigTab() {
-  const { user, isSuperAdmin } = useAuth();
+  const { user, isSuperAdmin, isAdmin } = useAuth();
   const [config, setConfig] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -434,11 +434,17 @@ function ConfigTab() {
   const [success, setSuccess] = useState('');
   const [editingIdx, setEditingIdx] = useState(null);
 
-  // Load config from API
+  // Load config from API — filter out retired items (Super Horn)
   useEffect(() => {
     fetch('/api/powerup-config')
       .then(r => r.json())
-      .then(data => setConfig(data))
+      .then(data => {
+        // Remove any retired items that have 0 probability (e.g. Super Horn)
+        if (data.powerUps) {
+          data.powerUps = data.powerUps.filter(pu => pu.name !== 'Super Horn');
+        }
+        setConfig(data);
+      })
       .catch(err => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
@@ -650,7 +656,7 @@ function ConfigTab() {
                     )}
                   </div>
 
-                  {isSuperAdmin && (
+                  {(isSuperAdmin || isAdmin) && (
                     <button onClick={() => removePowerUp(idx)}
                       className="text-xs text-red-400 hover:text-red-300 transition mt-2">
                       Remove this power-up
@@ -977,8 +983,21 @@ function CommissionerTab() {
   const [resetting, setResetting] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
 
+  // Unified resolve state
+  const [resolveTarget, setResolveTarget] = useState('');
+  const [resolvePowerUp, setResolvePowerUp] = useState('');
+  const [resolveLeague, setResolveLeague] = useState('');
+  const [resolving, setResolving] = useState(false);
+  const [resolveResult, setResolveResult] = useState(null);
+  const [resolveData, setResolveData] = useState(null); // standings, roster, etc.
+  const [resolveDataLoading, setResolveDataLoading] = useState(false);
+  const [resolveSelection, setResolveSelection] = useState(null); // selected player/opponent
+
   // Section toggle
   const [activeSection, setActiveSection] = useState('phase');
+
+  // As-of-week filter — lets commissioner view inventory state before a given week's rolls
+  const [viewAsOfWeek, setViewAsOfWeek] = useState(null); // null = show all (current state)
 
   // Load current week + phase + inventories + log + seed status
   useEffect(() => {
@@ -1114,6 +1133,29 @@ function CommissionerTab() {
     }
   };
 
+  // Build filtered inventories based on as-of-week selection
+  // When viewAsOfWeek is set, exclude items rolled in that week or later
+  const filteredInventories = useMemo(() => {
+    if (!allInventories || viewAsOfWeek == null) return allInventories;
+    const filtered = {};
+    for (const [ownerId, data] of Object.entries(allInventories)) {
+      filtered[ownerId] = {
+        ...data,
+        inventory: (data.inventory || []).filter(item => {
+          const itemWeek = parseInt(item.week, 10);
+          return !isNaN(itemWeek) && itemWeek < viewAsOfWeek;
+        }),
+      };
+    }
+    return filtered;
+  }, [allInventories, viewAsOfWeek]);
+
+  // Week options for the as-of selector (1 through current week)
+  const weekOptions = useMemo(() => {
+    if (!week) return [];
+    return Array.from({ length: week }, (_, i) => i + 1);
+  }, [week]);
+
   if (loading) return <p className="text-gray-400 text-sm text-center py-8 animate-pulse">Loading commissioner panel...</p>;
 
   const currentPhase = phase?.phase || 'assignment';
@@ -1130,6 +1172,7 @@ function CommissionerTab() {
           { key: 'phase', label: '🏁 Week Phase' },
           { key: 'grant', label: '🎁 Grant Power-Up' },
           { key: 'revoke', label: '🗑 Revoke' },
+          { key: 'resolve', label: '🎯 Resolve Power-Up' },
           { key: 'log', label: '📋 Action Log' },
         ].map(s => (
           <button key={s.key} onClick={() => setActiveSection(s.key)}
@@ -1140,6 +1183,33 @@ function CommissionerTab() {
           </button>
         ))}
       </div>
+
+      {/* ─── As-of Week Filter ─── */}
+      {(activeSection === 'grant' || activeSection === 'revoke' || activeSection === 'ghost') && week && (
+        <div className="flex items-center gap-3 bg-mk-dark/80 rounded-xl border border-white/10 px-4 py-2.5">
+          <span className="text-[10px] text-gray-400 uppercase tracking-widest font-bold whitespace-nowrap">📅 View As-Of</span>
+          <select
+            value={viewAsOfWeek ?? ''}
+            onChange={e => setViewAsOfWeek(e.target.value === '' ? null : parseInt(e.target.value, 10))}
+            className="bg-mk-darker border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white focus:border-mk-blue focus:outline-none cursor-pointer"
+          >
+            <option value="">Current (All Items)</option>
+            {weekOptions.map(w => (
+              <option key={w} value={w}>Before Week {w} rolls</option>
+            ))}
+          </select>
+          {viewAsOfWeek != null && (
+            <div className="flex items-center gap-2 ml-auto">
+              <span className="text-[10px] text-yellow-400 bg-yellow-500/10 border border-yellow-500/20 rounded px-2 py-0.5 font-bold">
+                ⚠️ Filtered — showing pre-Week {viewAsOfWeek} inventory
+              </span>
+              <button onClick={() => setViewAsOfWeek(null)} className="text-[10px] text-gray-500 hover:text-white transition">
+                ✕ Clear
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* ─── Phase Dashboard ─── */}
       {activeSection === 'phase' && (
@@ -1288,7 +1358,7 @@ function CommissionerTab() {
             <label className="text-[10px] text-gray-400 uppercase block mb-2">Select Racer</label>
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
               {activeOwnerEntries.map(([id, owner]) => {
-                const inv = allInventories?.[id]?.inventory || [];
+                const inv = filteredInventories?.[id]?.inventory || [];
                 const isFull = inv.length >= 3;
                 const isSelected = grantTarget === id;
                 return (
@@ -1380,10 +1450,10 @@ function CommissionerTab() {
           </div>
 
           {/* All inventories with revoke buttons */}
-          {allInventories && activeOwnerEntries
-            .filter(([id]) => (allInventories[id]?.inventory || []).length > 0)
+          {filteredInventories && activeOwnerEntries
+            .filter(([id]) => (filteredInventories[id]?.inventory || []).length > 0)
             .map(([id, owner]) => {
-              const inv = allInventories[id]?.inventory || [];
+              const inv = filteredInventories[id]?.inventory || [];
               return (
                 <div key={id} className="bg-mk-dark/80 rounded-xl border border-white/10 p-4">
                   <div className="flex items-center gap-3 mb-3">
@@ -1395,18 +1465,22 @@ function CommissionerTab() {
                     <span className="ml-auto text-xs text-gray-500">{inv.length}/3</span>
                   </div>
                   <div className="space-y-2 ml-10">
-                    {inv.map((item, idx) => {
+                    {inv.map((item) => {
                       const tierCfg = TIER_CONFIG[item.tier] || TIER_CONFIG[1];
+                      // Find real index in unfiltered inventory for backend revoke
+                      const realInv = allInventories?.[id]?.inventory || [];
+                      const realIdx = realInv.findIndex(ri => ri.id === item.id);
                       return (
-                        <div key={idx} className="flex items-center gap-2 bg-mk-darker/40 rounded-lg p-2">
+                        <div key={item.id || item.name} className="flex items-center gap-2 bg-mk-darker/40 rounded-lg p-2">
                           <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${tierCfg.borderClass} ${tierCfg.textClass}`}>
                             T{item.tier}
                           </span>
                           <span className="text-xs text-white font-bold flex-1">{item.name}</span>
                           <span className="text-[10px] text-gray-600">Wk {item.week || '?'}</span>
                           <button
-                            onClick={() => handleRevoke(id, idx, item.name)}
-                            disabled={revoking}
+                            onClick={() => handleRevoke(id, realIdx >= 0 ? realIdx : 0, item.name)}
+                            disabled={revoking || viewAsOfWeek != null}
+                            title={viewAsOfWeek != null ? 'Clear the as-of filter to revoke items' : ''}
                             className="px-2 py-1 bg-red-600/20 border border-red-500/30 text-red-400 rounded-lg text-[10px] font-bold hover:bg-red-600/40 transition disabled:opacity-50"
                           >
                             Revoke
@@ -1419,8 +1493,565 @@ function CommissionerTab() {
               );
             })}
 
-          {allInventories && activeOwnerEntries.every(([id]) => (allInventories[id]?.inventory || []).length === 0) && (
-            <p className="text-gray-500 text-sm text-center py-8">All inventories are empty. Nothing to revoke.</p>
+          {filteredInventories && activeOwnerEntries.every(([id]) => (filteredInventories[id]?.inventory || []).length === 0) && (
+            <p className="text-gray-500 text-sm text-center py-8">
+              {viewAsOfWeek != null
+                ? `No items existed before Week ${viewAsOfWeek} rolls.`
+                : 'All inventories are empty. Nothing to revoke.'}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* ─── Unified Resolve Power-Up ─── */}
+      {activeSection === 'resolve' && (
+        <div className="bg-mk-dark/80 rounded-2xl border border-white/10 p-6 space-y-5">
+          <div>
+            <h4 className="font-display text-sm text-white tracking-widest mb-1">RESOLVE POWER-UP</h4>
+            <p className="text-[10px] text-gray-500">
+              Resolve a deployed power-up. Pick who used it, which power-up, then follow the steps. The result card tells you exactly what to execute in Sleeper.
+            </p>
+          </div>
+
+          {/* Step 1: Pick owner */}
+          <div>
+            <label className="text-[10px] text-gray-400 uppercase block mb-2">Step 1 — Who Used the Power-Up?</label>
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
+              {activeOwnerEntries.map(([id, owner]) => {
+                const isSelected = resolveTarget === id;
+                return (
+                  <button key={id} onClick={() => {
+                    setResolveTarget(id);
+                    setResolvePowerUp('');
+                    setResolveLeague('');
+                    setResolveResult(null);
+                    setResolveData(null);
+                    setResolveSelection(null);
+                  }}
+                    className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all ${
+                      isSelected ? 'bg-mk-blue/20 border-mk-blue/50 border ring-1 ring-mk-blue/30' :
+                      'bg-mk-darker/60 border border-white/5 hover:border-mk-blue/30'
+                    }`}>
+                    <CharacterBadge character={owner.character} size="xs" />
+                    <span className="text-[10px] text-gray-400 truncate w-full text-center">{owner.character}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Step 2: Pick power-up to resolve */}
+          {resolveTarget && !resolveResult && (
+            <div>
+              <label className="text-[10px] text-gray-400 uppercase block mb-2">Step 2 — Which Power-Up?</label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                {[
+                  { key: 'Ghost', icon: '👻', tier: 3, desc: 'Steal a random power-up from another owner' },
+                  { key: 'Star', icon: '⭐', tier: 4, desc: 'Immune to all power-ups + 5 pts this week' },
+                  { key: "Kimek's Magic", icon: '🪄', tier: 5, desc: 'Change matchup opponent' },
+                  { key: 'Blue Spiked Shell', icon: '💙', tier: 5, desc: "Force-bench opponent's starter" },
+                  { key: 'Warp Pipe', icon: '🟩', tier: 5, desc: 'Swap bench ↔ starter on own team (retro)' },
+                ].map(pu => {
+                  const isSelected = resolvePowerUp === pu.key;
+                  const tierCfg = TIER_CONFIG[pu.tier] || TIER_CONFIG[1];
+                  return (
+                    <button key={pu.key} onClick={() => {
+                      setResolvePowerUp(pu.key);
+                      setResolveLeague('');
+                      setResolveData(null);
+                      setResolveSelection(null);
+                    }}
+                      className={`flex items-center gap-3 p-3 rounded-xl text-left transition-all ${
+                        isSelected ? 'bg-mk-blue/20 border-mk-blue/50 border' : 'bg-mk-darker/60 border border-white/5 hover:border-white/20'
+                      }`}>
+                      <span className="text-xl">{pu.icon}</span>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs text-white font-bold">{pu.key}</span>
+                          <span className={`text-[9px] px-1 py-0.5 rounded ${tierCfg.borderClass} ${tierCfg.textClass}`}>T{pu.tier}</span>
+                        </div>
+                        <p className="text-[10px] text-gray-500 truncate">{pu.desc}</p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* ─── Ghost flow ─── */}
+          {resolveTarget && resolvePowerUp === 'Ghost' && !resolveResult && (
+            <button
+              onClick={async () => {
+                setResolving(true);
+                setError('');
+                try {
+                  const result = await api.resolveGhost(user.ownerId, resolveTarget, week);
+                  setResolveResult({
+                    type: 'ghost',
+                    icon: '👻',
+                    title: 'GHOST STEAL',
+                    ...result,
+                  });
+                  refreshLog();
+                  refreshInventories();
+                } catch (err) {
+                  setError(err.message);
+                } finally {
+                  setResolving(false);
+                }
+              }}
+              disabled={resolving}
+              className="w-full py-3 rounded-xl font-display text-sm tracking-widest transition-all bg-purple-600 hover:bg-purple-500 text-white disabled:opacity-50"
+            >
+              {resolving ? '👻 Resolving...' : `👻 RESOLVE GHOST — WEEK ${week || '?'}`}
+            </button>
+          )}
+
+          {/* ─── Star flow ─── */}
+          {resolveTarget && resolvePowerUp === 'Star' && !resolveResult && (
+            <button
+              onClick={async () => {
+                setResolving(true);
+                setError('');
+                try {
+                  const result = await api.activateStar(user.ownerId, resolveTarget, week);
+                  setResolveResult({
+                    type: 'star',
+                    icon: '⭐',
+                    title: 'STAR ACTIVATED',
+                    ...result,
+                  });
+                  refreshLog();
+                } catch (err) {
+                  setError(err.message);
+                } finally {
+                  setResolving(false);
+                }
+              }}
+              disabled={resolving}
+              className="w-full py-3 rounded-xl font-display text-sm tracking-widest transition-all bg-yellow-600 hover:bg-yellow-500 text-white disabled:opacity-50"
+            >
+              {resolving ? '⭐ Activating...' : `⭐ ACTIVATE STAR — WEEK ${week || '?'}`}
+            </button>
+          )}
+
+          {/* ─── Kimek's Magic flow ─── */}
+          {resolveTarget && resolvePowerUp === "Kimek's Magic" && !resolveResult && (
+            <div className="space-y-4">
+              {/* League select */}
+              <div>
+                <label className="text-[10px] text-gray-400 uppercase block mb-2">Step 3 — Which League?</label>
+                <div className="flex gap-2">
+                  {Object.entries(LEAGUES).map(([key, cup]) => (
+                    <button key={key} onClick={async () => {
+                      setResolveLeague(key);
+                      setResolveData(null);
+                      setResolveSelection(null);
+                      setResolveDataLoading(true);
+                      try {
+                        const [standingsData, rosterData] = await Promise.all([
+                          api.getStandings(key),
+                          api.getRoster(key, week, resolveTarget),
+                        ]);
+                        setResolveData({
+                          standings: standingsData.standings,
+                          currentOpponent: rosterData.opponent,
+                        });
+                      } catch (err) {
+                        setError(err.message);
+                      } finally {
+                        setResolveDataLoading(false);
+                      }
+                    }}
+                      className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${
+                        resolveLeague === key ? 'bg-mk-blue text-white' : 'bg-mk-darker text-gray-400 hover:text-white'
+                      }`}>
+                      {cup.emoji} {cup.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {resolveDataLoading && <p className="text-gray-500 text-sm animate-pulse">Loading standings...</p>}
+
+              {/* Standings + opponent picker */}
+              {resolveData?.standings && resolveLeague && (
+                <div>
+                  <label className="text-[10px] text-gray-400 uppercase block mb-2">Step 4 — Pick New Opponent</label>
+                  {(() => {
+                    const userStanding = resolveData.standings.find(s => s.ownerId === resolveTarget);
+                    const userRank = resolveData.standings.indexOf(userStanding) + 1;
+                    const currentOppId = resolveData.currentOpponent?.ownerId;
+                    const currentOppChar = resolveData.currentOpponent?.character || 'Unknown';
+
+                    // If user is below opponent in standings → random (auto-pick)
+                    const oppStanding = resolveData.standings.find(s => s.ownerId === currentOppId);
+                    const oppRank = oppStanding ? resolveData.standings.indexOf(oppStanding) + 1 : 999;
+                    const isBelow = userRank > oppRank;
+
+                    return (
+                      <div className="space-y-3">
+                        <div className="bg-mk-darker/60 rounded-xl p-3">
+                          <p className="text-xs text-gray-400">
+                            <span className="text-white font-bold">{userStanding?.character}</span> is ranked
+                            <span className="text-mk-blue font-bold"> #{userRank}</span> and currently plays
+                            <span className="text-orange-400 font-bold"> {currentOppChar}</span> (#{oppRank})
+                          </p>
+                          <p className="text-[10px] text-gray-600 mt-1">
+                            {isBelow
+                              ? 'Below opponent in standings → opponent is randomly assigned.'
+                              : 'Above opponent in standings → commissioner picks new opponent.'}
+                          </p>
+                        </div>
+
+                        {isBelow ? (
+                          <button
+                            onClick={async () => {
+                              // Pick random from everyone except self and current opponent
+                              const eligible = resolveData.standings.filter(s =>
+                                s.ownerId !== resolveTarget && s.ownerId !== currentOppId
+                              );
+                              if (eligible.length === 0) { setError('No eligible opponents'); return; }
+                              const pick = eligible[Math.floor(Math.random() * eligible.length)];
+                              setResolving(true);
+                              setError('');
+                              try {
+                                const result = await api.resolveKimek(user.ownerId, resolveTarget, {
+                                  league: resolveLeague,
+                                  week,
+                                  newOpponentId: pick.ownerId,
+                                  originalOpponentId: currentOppId,
+                                });
+                                setResolveResult({ type: 'kimek', icon: '🪄', title: "KIMEK'S MAGIC", ...result });
+                                refreshLog();
+                              } catch (err) { setError(err.message); }
+                              finally { setResolving(false); }
+                            }}
+                            disabled={resolving}
+                            className="w-full py-3 rounded-xl font-display text-sm tracking-widest bg-purple-600 hover:bg-purple-500 text-white disabled:opacity-50 transition-all"
+                          >
+                            {resolving ? '🪄 Picking random...' : '🪄 RANDOMLY ASSIGN NEW OPPONENT'}
+                          </button>
+                        ) : (
+                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            {resolveData.standings
+                              .filter(s => s.ownerId !== resolveTarget && s.ownerId !== currentOppId)
+                              .map(s => (
+                                <button key={s.ownerId} onClick={async () => {
+                                  setResolving(true);
+                                  setError('');
+                                  try {
+                                    const result = await api.resolveKimek(user.ownerId, resolveTarget, {
+                                      league: resolveLeague,
+                                      week,
+                                      newOpponentId: s.ownerId,
+                                      originalOpponentId: currentOppId,
+                                    });
+                                    setResolveResult({ type: 'kimek', icon: '🪄', title: "KIMEK'S MAGIC", ...result });
+                                    refreshLog();
+                                  } catch (err) { setError(err.message); }
+                                  finally { setResolving(false); }
+                                }}
+                                  disabled={resolving}
+                                  className="flex items-center gap-2 p-2.5 rounded-xl bg-mk-darker/60 border border-white/5 hover:border-purple-500/40 transition-all disabled:opacity-50"
+                                >
+                                  <CharacterBadge character={s.character} size="xs" />
+                                  <div className="text-left flex-1 min-w-0">
+                                    <p className="text-xs text-white font-bold truncate">{s.character}</p>
+                                    <p className="text-[10px] text-gray-500">{s.wins}-{s.losses} · {s.pointsFor?.toFixed(1)} PF</p>
+                                  </div>
+                                </button>
+                              ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ─── Blue Spiked Shell flow ─── */}
+          {resolveTarget && resolvePowerUp === 'Blue Spiked Shell' && !resolveResult && (
+            <div className="space-y-4">
+              {/* League select */}
+              <div>
+                <label className="text-[10px] text-gray-400 uppercase block mb-2">Step 3 — Which League?</label>
+                <div className="flex gap-2">
+                  {Object.entries(LEAGUES).map(([key, cup]) => (
+                    <button key={key} onClick={async () => {
+                      setResolveLeague(key);
+                      setResolveData(null);
+                      setResolveSelection(null);
+                      setResolveDataLoading(true);
+                      try {
+                        const rosterData = await api.getRoster(key, week, resolveTarget);
+                        setResolveData(rosterData);
+                      } catch (err) {
+                        setError(err.message);
+                      } finally {
+                        setResolveDataLoading(false);
+                      }
+                    }}
+                      className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${
+                        resolveLeague === key ? 'bg-mk-blue text-white' : 'bg-mk-darker text-gray-400 hover:text-white'
+                      }`}>
+                      {cup.emoji} {cup.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {resolveDataLoading && <p className="text-gray-500 text-sm animate-pulse">Loading opponent's roster...</p>}
+
+              {/* Opponent's starters — pick one to bench */}
+              {resolveData?.opponent && resolveLeague && (
+                <div>
+                  <label className="text-[10px] text-gray-400 uppercase block mb-2">
+                    Step 4 — Bench a Starter from {resolveData.opponent.character}'s Lineup
+                  </label>
+                  <div className="space-y-1.5">
+                    {resolveData.opponent.starters?.map(player => (
+                      <button key={player.id} onClick={() => setResolveSelection(player)}
+                        className={`w-full flex items-center gap-3 p-3 rounded-xl text-left transition-all ${
+                          resolveSelection?.id === player.id
+                            ? 'bg-blue-500/20 border-blue-500/50 border ring-1 ring-blue-500/30'
+                            : 'bg-mk-darker/60 border border-white/5 hover:border-blue-500/30'
+                        }`}>
+                        <span className="text-[10px] text-gray-500 w-8 font-mono">{player.position}</span>
+                        <span className="text-sm text-white font-bold flex-1">{player.name}</span>
+                        <span className="text-xs text-gray-500">{player.team}</span>
+                        <span className="text-xs text-gray-400">{player.points?.toFixed(1)} pts</span>
+                      </button>
+                    ))}
+                  </div>
+                  {resolveData.opponent.starters?.length === 0 && (
+                    <p className="text-gray-500 text-sm text-center py-4">No starters found for this week</p>
+                  )}
+
+                  {resolveSelection && (
+                    <button
+                      onClick={async () => {
+                        setResolving(true);
+                        setError('');
+                        try {
+                          const result = await api.resolveBlueShell(user.ownerId, resolveTarget, {
+                            league: resolveLeague,
+                            week,
+                            targetOwnerId: resolveData.opponent.ownerId,
+                            benchPlayerId: resolveSelection.id,
+                            benchPlayerName: resolveSelection.name,
+                          });
+                          setResolveResult({ type: 'blueShell', icon: '💙', title: 'BLUE SPIKED SHELL', ...result });
+                          refreshLog();
+                        } catch (err) { setError(err.message); }
+                        finally { setResolving(false); }
+                      }}
+                      disabled={resolving}
+                      className="w-full mt-3 py-3 rounded-xl font-display text-sm tracking-widest bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-50 transition-all"
+                    >
+                      {resolving ? '💙 Resolving...' : `💙 BENCH ${resolveSelection.name.toUpperCase()}`}
+                    </button>
+                  )}
+                </div>
+              )}
+              {resolveData && !resolveData.opponent && resolveLeague && (
+                <p className="text-yellow-400 text-sm">No opponent found for this matchup. Check the week.</p>
+              )}
+            </div>
+          )}
+
+          {/* ─── Warp Pipe flow ─── */}
+          {resolveTarget && resolvePowerUp === 'Warp Pipe' && !resolveResult && (
+            <div className="space-y-4">
+              {/* League select */}
+              <div>
+                <label className="text-[10px] text-gray-400 uppercase block mb-2">Step 3 — Which League?</label>
+                <div className="flex gap-2">
+                  {Object.entries(LEAGUES).map(([key, cup]) => (
+                    <button key={key} onClick={async () => {
+                      setResolveLeague(key);
+                      setResolveData(null);
+                      setResolveSelection(null);
+                      setResolveDataLoading(true);
+                      try {
+                        const rosterData = await api.getRoster(key, week, resolveTarget);
+                        setResolveData(rosterData);
+                      } catch (err) {
+                        setError(err.message);
+                      } finally {
+                        setResolveDataLoading(false);
+                      }
+                    }}
+                      className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${
+                        resolveLeague === key ? 'bg-mk-blue text-white' : 'bg-mk-darker text-gray-400 hover:text-white'
+                      }`}>
+                      {cup.emoji} {cup.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {resolveDataLoading && <p className="text-gray-500 text-sm animate-pulse">Loading roster...</p>}
+
+              {/* Owner's roster — pick bench player and starter to swap */}
+              {resolveData?.starters && resolveLeague && (
+                <div className="space-y-4">
+                  {/* Pick bench player to swap IN */}
+                  <div>
+                    <label className="text-[10px] text-gray-400 uppercase block mb-2">
+                      Step 4a — Pick Bench Player to Swap IN
+                    </label>
+                    <div className="space-y-1.5">
+                      {resolveData.bench?.map(player => (
+                        <button key={player.id} onClick={() => setResolveSelection(prev => ({ ...prev, benchPlayer: player }))}
+                          className={`w-full flex items-center gap-3 p-3 rounded-xl text-left transition-all ${
+                            resolveSelection?.benchPlayer?.id === player.id
+                              ? 'bg-green-500/20 border-green-500/50 border ring-1 ring-green-500/30'
+                              : 'bg-mk-darker/60 border border-white/5 hover:border-green-500/30'
+                          }`}>
+                          <span className="text-[10px] text-green-400 w-8 font-mono">BN</span>
+                          <span className="text-[10px] text-gray-500 w-8 font-mono">{player.position}</span>
+                          <span className="text-sm text-white font-bold flex-1">{player.name}</span>
+                          <span className="text-xs text-gray-500">{player.team}</span>
+                          <span className="text-xs text-gray-400">{player.points?.toFixed(1)} pts</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Pick starter to swap OUT */}
+                  {resolveSelection?.benchPlayer && (
+                    <div>
+                      <label className="text-[10px] text-gray-400 uppercase block mb-2">
+                        Step 4b — Pick Starter to Swap OUT
+                      </label>
+                      <div className="space-y-1.5">
+                        {resolveData.starters?.map(player => (
+                          <button key={player.id} onClick={() => setResolveSelection(prev => ({ ...prev, starterPlayer: player }))}
+                            className={`w-full flex items-center gap-3 p-3 rounded-xl text-left transition-all ${
+                              resolveSelection?.starterPlayer?.id === player.id
+                                ? 'bg-red-500/20 border-red-500/50 border ring-1 ring-red-500/30'
+                                : 'bg-mk-darker/60 border border-white/5 hover:border-red-500/30'
+                            }`}>
+                            <span className="text-[10px] text-orange-400 w-8 font-mono">START</span>
+                            <span className="text-[10px] text-gray-500 w-8 font-mono">{player.position}</span>
+                            <span className="text-sm text-white font-bold flex-1">{player.name}</span>
+                            <span className="text-xs text-gray-500">{player.team}</span>
+                            <span className="text-xs text-gray-400">{player.points?.toFixed(1)} pts</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Confirm swap */}
+                  {resolveSelection?.benchPlayer && resolveSelection?.starterPlayer && (
+                    <button
+                      onClick={async () => {
+                        setResolving(true);
+                        setError('');
+                        try {
+                          const result = await api.resolveWarpPipe(user.ownerId, resolveTarget, {
+                            league: resolveLeague,
+                            week,
+                            benchPlayerId: resolveSelection.benchPlayer.id,
+                            benchPlayerName: resolveSelection.benchPlayer.name,
+                            starterPlayerId: resolveSelection.starterPlayer.id,
+                            starterPlayerName: resolveSelection.starterPlayer.name,
+                          });
+                          setResolveResult({ type: 'warpPipe', icon: '🟩', title: 'WARP PIPE', ...result });
+                          refreshLog();
+                        } catch (err) { setError(err.message); }
+                        finally { setResolving(false); }
+                      }}
+                      disabled={resolving}
+                      className="w-full py-3 rounded-xl font-display text-sm tracking-widest bg-green-600 hover:bg-green-500 text-white disabled:opacity-50 transition-all"
+                    >
+                      {resolving ? '🟩 Swapping...' : `🟩 SWAP ${resolveSelection.benchPlayer.name.split(' ').pop().toUpperCase()} ↔ ${resolveSelection.starterPlayer.name.split(' ').pop().toUpperCase()}`}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ─── Universal Result Card ─── */}
+          {resolveResult && (
+            <div className={`rounded-2xl border p-5 space-y-4 ${
+              resolveResult.type === 'ghost' ? 'border-purple-500/30 bg-purple-500/10' :
+              resolveResult.type === 'star' ? 'border-yellow-500/30 bg-yellow-500/10' :
+              resolveResult.type === 'kimek' ? 'border-purple-500/30 bg-purple-500/10' :
+              resolveResult.type === 'blueShell' ? 'border-blue-500/30 bg-blue-500/10' :
+              'border-green-500/30 bg-green-500/10'
+            }`}>
+              <div className="flex items-center gap-2">
+                <span className="text-2xl">{resolveResult.icon}</span>
+                <h5 className="font-display text-sm text-white tracking-widest">{resolveResult.title}</h5>
+              </div>
+
+              {/* Result message */}
+              <p className="text-sm text-white">{resolveResult.message}</p>
+
+              {/* Ghost-specific: stolen item details */}
+              {resolveResult.type === 'ghost' && resolveResult.stolenPowerUp && (
+                <p className="text-[10px] text-gray-500">
+                  Stole {resolveResult.stolenPowerUp} (T{resolveResult.stolenTier}) from {resolveResult.targetCharacter}
+                </p>
+              )}
+
+              {/* Sleeper Action Card — the key deliverable */}
+              {resolveResult.sleeperAction && (
+                <div className="bg-mk-darker/80 rounded-xl border border-white/10 p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-sm">📋</span>
+                    <span className="text-[10px] text-mk-blue uppercase tracking-widest font-bold">SLEEPER ACTION REQUIRED</span>
+                  </div>
+                  <p className="text-sm text-yellow-300 font-bold leading-relaxed">{resolveResult.sleeperAction}</p>
+                </div>
+              )}
+
+              {/* No Sleeper action needed (Star) */}
+              {resolveResult.type === 'star' && (
+                <div className="bg-mk-darker/80 rounded-xl border border-green-500/20 p-4">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm">✅</span>
+                    <span className="text-[10px] text-green-400 uppercase tracking-widest font-bold">NO SLEEPER ACTION NEEDED</span>
+                  </div>
+                  <p className="text-xs text-gray-400 mt-1">Immunity tracked in platform. +5 pts applied at resolution.</p>
+                </div>
+              )}
+
+              {/* Ghost — also no Sleeper action */}
+              {resolveResult.type === 'ghost' && (
+                <div className="bg-mk-darker/80 rounded-xl border border-green-500/20 p-4">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm">✅</span>
+                    <span className="text-[10px] text-green-400 uppercase tracking-widest font-bold">NO SLEEPER ACTION NEEDED</span>
+                  </div>
+                  <p className="text-xs text-gray-400 mt-1">Inventory transfer handled by the platform.</p>
+                </div>
+              )}
+
+              <p className="text-[10px] text-gray-600">Logged to commissioner action log</p>
+
+              <button
+                onClick={() => {
+                  setResolveResult(null);
+                  setResolveTarget('');
+                  setResolvePowerUp('');
+                  setResolveLeague('');
+                  setResolveData(null);
+                  setResolveSelection(null);
+                  setSuccess('');
+                }}
+                className="text-xs text-gray-500 hover:text-white transition"
+              >
+                ← Resolve another power-up
+              </button>
+            </div>
           )}
         </div>
       )}
@@ -1447,7 +2078,7 @@ function CommissionerTab() {
               {log.slice(0, 50).map((entry, i) => (
                 <div key={i} className="bg-mk-dark/80 rounded-xl border border-white/10 p-3 flex items-start gap-3">
                   <span className="text-sm mt-0.5">
-                    {entry.action === 'grant' ? '🎁' : entry.action === 'revoke' ? '🗑' : entry.action === 'setPhase' ? '🏁' : '📝'}
+                    {entry.action === 'grant' ? '🎁' : entry.action === 'revoke' ? '🗑' : entry.action === 'setPhase' ? '🏁' : entry.action === 'ghost-resolve' ? '👻' : entry.action === 'star-activate' ? '⭐' : entry.action === 'kimek-resolve' ? '🪄' : entry.action === 'blue-shell-resolve' ? '💙' : entry.action === 'warp-pipe-resolve' ? '🟩' : '📝'}
                   </span>
                   <div className="flex-1 min-w-0">
                     {entry.action === 'grant' && (
@@ -1468,6 +2099,44 @@ function CommissionerTab() {
                       <p className="text-xs text-white">
                         <span className="text-gray-400">{entry.byCharacter}</span> set Week {entry.week} to{' '}
                         <span className="font-bold text-mk-blue">{PHASE_META[entry.phase]?.label || entry.phase}</span>
+                      </p>
+                    )}
+                    {entry.action === 'ghost-resolve' && (
+                      <p className="text-xs text-white">
+                        <span className="text-gray-400">{entry.byCharacter}</span> resolved Ghost —{' '}
+                        <span className="font-bold text-purple-400">{entry.ghostCharacter}</span> stole{' '}
+                        <span className={`font-bold ${(TIER_CONFIG[entry.stolenTier] || TIER_CONFIG[3]).textClass}`}>{entry.stolenPowerUp}</span> from{' '}
+                        <span className="font-bold text-red-400">{entry.targetCharacter}</span>
+                      </p>
+                    )}
+                    {entry.action === 'star-activate' && (
+                      <p className="text-xs text-white">
+                        <span className="text-gray-400">{entry.byCharacter}</span> activated Star for{' '}
+                        <span className="font-bold text-yellow-400">{entry.targetCharacter}</span> — Week {entry.week}
+                      </p>
+                    )}
+                    {entry.action === 'kimek-resolve' && (
+                      <p className="text-xs text-white">
+                        <span className="text-gray-400">{entry.byCharacter}</span> resolved Kimek's Magic —{' '}
+                        <span className="font-bold text-purple-400">{entry.targetCharacter}</span> swapped from{' '}
+                        <span className="text-orange-400">{entry.originalOpponent}</span> to{' '}
+                        <span className="font-bold text-green-400">{entry.newOpponent}</span> in {entry.leagueName}
+                      </p>
+                    )}
+                    {entry.action === 'blue-shell-resolve' && (
+                      <p className="text-xs text-white">
+                        <span className="text-gray-400">{entry.byCharacter}</span> resolved Blue Shell —{' '}
+                        <span className="font-bold text-blue-400">{entry.targetCharacter}</span> benched{' '}
+                        <span className="font-bold text-red-400">{entry.benchedPlayer}</span> from{' '}
+                        <span className="text-orange-400">{entry.victimCharacter}</span> in {entry.leagueName}
+                      </p>
+                    )}
+                    {entry.action === 'warp-pipe-resolve' && (
+                      <p className="text-xs text-white">
+                        <span className="text-gray-400">{entry.byCharacter}</span> resolved Warp Pipe —{' '}
+                        <span className="font-bold text-green-400">{entry.targetCharacter}</span> swapped in{' '}
+                        <span className="font-bold text-green-300">{entry.swappedIn}</span> for{' '}
+                        <span className="text-red-400">{entry.swappedOut}</span> in {entry.leagueName}
                       </p>
                     )}
                     {entry.reason && <p className="text-[10px] text-gray-500 mt-0.5 italic">"{entry.reason}"</p>}

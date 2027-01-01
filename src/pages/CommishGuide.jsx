@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { RainbowRoadDivider } from '../components/RacingDecorations';
 
 const SECTIONS = [
-  { id: 'getting-started', label: 'Getting Started', emoji: '🏁' },
-  { id: 'admin-panel', label: 'Admin Panel', emoji: '⚙️' },
-  { id: 'power-up-manager', label: 'Power-Up Manager', emoji: '🎲' },
-  { id: 'weekly-workflow', label: 'Weekly Workflow', emoji: '📅' },
-  { id: 'password-resets', label: 'Password Resets', emoji: '🔑' },
-  { id: 'quick-reference', label: 'Quick Reference', emoji: '📋' },
+  { id: 'getting-started', label: 'Getting Started', emoji: '🏁', icon: '/icons/getting-started.svg' },
+  { id: 'admin-panel', label: 'Admin Panel', emoji: '⚙️', icon: '/icons/admin.svg' },
+  { id: 'power-up-manager', label: 'Power-Up Manager', emoji: '🎲', icon: '/icons/power-up-manager.svg' },
+  { id: 'weekly-workflow', label: 'Weekly Workflow', emoji: '📅', icon: '/icons/weekly-workflow.svg' },
+  { id: 'password-resets', label: 'Password Resets', emoji: '🔑', icon: '/icons/password-resets.svg' },
+  { id: 'quick-reference', label: 'Quick Reference', emoji: '📋', icon: '/icons/quick-reference.svg' },
 ];
 
 function SectionNav({ active, onSelect }) {
@@ -26,7 +26,7 @@ function SectionNav({ active, onSelect }) {
               : 'bg-mk-dark text-gray-400 hover:text-white border border-white/10'
           }`}
         >
-          {s.emoji} {s.label}
+          {s.icon ? <img src={s.icon} alt="" className="inline-block w-4 h-4 mr-1" /> : <span>{s.emoji}</span>} {s.label}
         </button>
       ))}
     </div>
@@ -58,12 +58,12 @@ function Warning({ children }) {
   );
 }
 
-function SectionCard({ id, title, emoji, children }) {
+function SectionCard({ id, title, emoji, icon, children }) {
   return (
     <div id={id} className="scroll-mt-24 mb-8">
       <div className="bg-mk-dark/80 rounded-2xl border border-white/10 p-6 md:p-8">
         <div className="flex items-center gap-3 mb-5">
-          <span className="text-2xl">{emoji}</span>
+          {icon ? <img src={icon} alt="" className="w-7 h-7" /> : <span className="text-2xl">{emoji}</span>}
           <h2 className="font-display text-sm md:text-base text-mk-blue tracking-wider">{title}</h2>
         </div>
         {children}
@@ -110,7 +110,7 @@ export default function CommishGuide() {
       <SectionNav active={activeSection} onSelect={setActiveSection} />
 
       {/* ─── GETTING STARTED ─── */}
-      <SectionCard id="getting-started" title="GETTING STARTED" emoji="🏁">
+      <SectionCard id="getting-started" title="GETTING STARTED" icon="/icons/getting-started.svg">
         <SubSection title="Logging In">
           <Step num={1}>Go to <span className="text-mk-blue font-bold">mariokartcup.empirefantasy.football</span></Step>
           <Step num={2}>Click <span className="text-white font-bold">"Log In"</span> in the top-right corner (or "My Profile" in the nav)</Step>
@@ -130,7 +130,7 @@ export default function CommishGuide() {
       </SectionCard>
 
       {/* ─── ADMIN PANEL ─── */}
-      <SectionCard id="admin-panel" title="ADMIN PANEL OVERVIEW" emoji="⚙️">
+      <SectionCard id="admin-panel" title="ADMIN PANEL OVERVIEW" icon="/icons/admin.svg">
         <p className="text-sm text-gray-300 mb-5">
           Navigate to <span className="text-white font-bold">Admin Panel</span> from the nav menu (under "League Intel" dropdown). The panel has 5 main tabs:
         </p>
@@ -157,7 +157,7 @@ export default function CommishGuide() {
       </SectionCard>
 
       {/* ─── POWER-UP MANAGER ─── */}
-      <SectionCard id="power-up-manager" title="POWER-UP MANAGER" emoji="🎲">
+      <SectionCard id="power-up-manager" title="POWER-UP MANAGER" icon="/icons/power-up-manager.svg">
         <p className="text-sm text-gray-300 mb-5">
           This is where you'll spend most of your time. It has 6 sub-tabs inside the Power-Up Manager:
         </p>
@@ -260,7 +260,7 @@ export default function CommishGuide() {
       </SectionCard>
 
       {/* ─── WEEKLY WORKFLOW ─── */}
-      <SectionCard id="weekly-workflow" title="WEEKLY WORKFLOW" emoji="📅">
+      <SectionCard id="weekly-workflow" title="WEEKLY WORKFLOW" icon="/icons/weekly-workflow.svg">
         <p className="text-sm text-gray-300 mb-5">Here's the typical weekly flow during the regular season:</p>
 
         <SubSection title="Tuesday — Roll Day">
@@ -291,7 +291,7 @@ export default function CommishGuide() {
       </SectionCard>
 
       {/* ─── PASSWORD RESETS ─── */}
-      <SectionCard id="password-resets" title="PASSWORD RESETS" emoji="🔑">
+      <SectionCard id="password-resets" title="PASSWORD RESETS" icon="/icons/password-resets.svg">
         <p className="text-sm text-gray-300 mb-3">
           If a racer forgets their password, ask Demar to reset it. Password resets are handled through the backend API and require super_admin access.
         </p>
@@ -302,7 +302,7 @@ export default function CommishGuide() {
       </SectionCard>
 
       {/* ─── QUICK REFERENCE ─── */}
-      <SectionCard id="quick-reference" title="QUICK REFERENCE" emoji="📋">
+      <SectionCard id="quick-reference" title="QUICK REFERENCE" icon="/icons/quick-reference.svg">
         <SubSection title="Key URLs">
           <div className="space-y-2 ml-4">
             <div className="flex items-center gap-3">

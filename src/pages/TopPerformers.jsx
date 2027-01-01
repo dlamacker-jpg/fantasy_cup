@@ -38,6 +38,38 @@ function TrendArrow({ value }) {
   );
 }
 
+// ─── Inline Cup Owners ───
+function InlineCupOwners({ ownersByCup }) {
+  return (
+    <div className="flex items-center gap-1 mt-1 flex-wrap">
+      {['mushroom', 'flower', 'star'].map(cupKey => {
+        const owner = ownersByCup?.find(o => o.cupKey === cupKey);
+        const meta = LEAGUE_META[cupKey];
+        return (
+          <div
+            key={cupKey}
+            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] ${
+              owner
+                ? 'bg-white/[0.04] border-white/10 text-gray-300'
+                : 'bg-white/[0.01] border-white/5 text-gray-600'
+            }`}
+          >
+            <span className="text-xs">{meta?.emoji}</span>
+            {owner ? (
+              <>
+                <CharacterBadge character={owner.character} size="xs" />
+                <span className="font-medium hidden sm:inline">{owner.character}</span>
+              </>
+            ) : (
+              <span className="hidden sm:inline">—</span>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 // ─── Weekly View ───
 function WeeklyView({ weeklyTop, weeks, posFilter }) {
   const [selectedWeek, setSelectedWeek] = useState(() => weeks[weeks.length - 1] || 1);
@@ -71,13 +103,12 @@ function WeeklyView({ weeklyTop, weeks, posFilter }) {
       {/* Player table */}
       <div className="bg-mk-dark rounded-2xl border border-white/10 overflow-hidden">
         {/* Header */}
-        <div className="grid grid-cols-[2rem_1fr_3rem_4rem_5rem_5rem] sm:grid-cols-[2rem_1fr_3.5rem_5rem_6rem_6rem] gap-2 px-4 py-2.5 border-b border-white/10 text-[10px] text-gray-500 font-bold uppercase tracking-wider">
+        <div className="grid grid-cols-[2rem_1fr_3rem_3rem_5rem] sm:grid-cols-[2rem_1fr_3.5rem_3rem_5.5rem] gap-2 px-4 py-2.5 border-b border-white/10 text-[10px] text-gray-500 font-bold uppercase tracking-wider">
           <span>#</span>
           <span>Player</span>
           <span>Pos</span>
-          <span>Team</span>
+          <span>Own</span>
           <span>Points</span>
-          <span>Rostered</span>
         </div>
 
         {filtered.length === 0 && (
@@ -87,7 +118,7 @@ function WeeklyView({ weeklyTop, weeks, posFilter }) {
         {filtered.map((p, i) => (
           <div
             key={`${p.playerId}-${selectedWeek}`}
-            className={`grid grid-cols-[2rem_1fr_3rem_4rem_5rem_5rem] sm:grid-cols-[2rem_1fr_3.5rem_5rem_6rem_6rem] gap-2 px-4 py-2.5 border-b border-white/5 items-center transition hover:bg-white/[0.03] ${
+            className={`grid grid-cols-[2rem_1fr_3rem_3rem_5rem] sm:grid-cols-[2rem_1fr_3.5rem_3rem_5.5rem] gap-2 px-4 py-2.5 border-b border-white/5 items-center transition hover:bg-white/[0.03] ${
               i < 3 ? 'bg-mk-gold/[0.04]' : ''
             }`}
           >
@@ -96,36 +127,30 @@ function WeeklyView({ weeklyTop, weeks, posFilter }) {
               {i + 1}
             </span>
 
-            {/* Player name */}
+            {/* Player name + inline cup owners */}
             <div className="min-w-0">
-              <p className="text-white text-sm font-semibold truncate">{p.name}</p>
-              {p.cupKey && (
-                <p className="text-[10px] text-gray-500">
-                  {LEAGUE_META[p.cupKey]?.emoji} {LEAGUE_META[p.cupKey]?.name}
-                </p>
-              )}
+              <div className="flex items-center gap-2">
+                <p className="text-white text-sm font-semibold truncate">{p.name}</p>
+                <span className="text-[10px] text-gray-500">{p.team}</span>
+              </div>
+              <InlineCupOwners ownersByCup={p.ownersByCup} />
             </div>
 
             {/* Position */}
             <PosBadge pos={p.position} />
 
-            {/* NFL Team */}
-            <span className="text-xs text-gray-400 font-medium">{p.team}</span>
+            {/* Shares badge */}
+            <span className={`text-[10px] font-bold text-center ${
+              p.shares >= 3 ? 'text-mk-gold' :
+              p.shares >= 2 ? 'text-blue-400' :
+              p.shares >= 1 ? 'text-gray-400' :
+              'text-gray-600'
+            }`}>
+              {p.shares > 0 ? `${p.shares}x` : '—'}
+            </span>
 
             {/* Points */}
             <span className="text-sm text-white font-bold">{p.points.toFixed(2)}</span>
-
-            {/* Rostered by */}
-            <div className="flex items-center gap-1">
-              {p.character ? (
-                <>
-                  <CharacterBadge character={p.character} size="xs" />
-                  <span className="text-[10px] text-gray-400 truncate hidden sm:inline">{p.ownerName?.split(' ')[0]}</span>
-                </>
-              ) : (
-                <span className="text-[10px] text-gray-500">—</span>
-              )}
-            </div>
           </div>
         ))}
       </div>
@@ -143,10 +168,11 @@ function SeasonView({ seasonTop, posFilter }) {
   return (
     <div className="bg-mk-dark rounded-2xl border border-white/10 overflow-hidden">
       {/* Header */}
-      <div className="grid grid-cols-[2rem_1fr_3rem_4rem_4rem_4rem_4rem_4rem] sm:grid-cols-[2rem_1fr_3.5rem_5rem_5rem_5rem_5rem_5rem] gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 border-b border-white/10 text-[9px] sm:text-[10px] text-gray-500 font-bold uppercase tracking-wider">
+      <div className="grid grid-cols-[2rem_1fr_3rem_3rem_4rem_4rem_4rem_4rem_4rem] sm:grid-cols-[2rem_1fr_3.5rem_3rem_5rem_5rem_5rem_5rem_5rem] gap-1 sm:gap-2 px-3 sm:px-4 py-2.5 border-b border-white/10 text-[9px] sm:text-[10px] text-gray-500 font-bold uppercase tracking-wider">
         <span>#</span>
         <span>Player</span>
         <span>Pos</span>
+        <span>Own</span>
         <span>Total</span>
         <span>GP</span>
         <span>Avg</span>
@@ -161,7 +187,7 @@ function SeasonView({ seasonTop, posFilter }) {
       {filtered.map((p, i) => (
         <div
           key={p.playerId}
-          className={`grid grid-cols-[2rem_1fr_3rem_4rem_4rem_4rem_4rem_4rem] sm:grid-cols-[2rem_1fr_3.5rem_5rem_5rem_5rem_5rem_5rem] gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 border-b border-white/5 items-center transition hover:bg-white/[0.03] ${
+          className={`grid grid-cols-[2rem_1fr_3rem_3rem_4rem_4rem_4rem_4rem_4rem] sm:grid-cols-[2rem_1fr_3.5rem_3rem_5rem_5rem_5rem_5rem_5rem] gap-1 sm:gap-2 px-3 sm:px-4 py-2.5 border-b border-white/5 items-center transition hover:bg-white/[0.03] ${
             i < 3 ? 'bg-mk-gold/[0.04]' : ''
           }`}
         >
@@ -170,24 +196,27 @@ function SeasonView({ seasonTop, posFilter }) {
             {i + 1}
           </span>
 
-          {/* Player name + owners */}
+          {/* Player name + inline cup owners */}
           <div className="min-w-0">
-            <p className="text-white text-sm font-semibold truncate">{p.name}</p>
-            <div className="flex items-center gap-1 mt-0.5">
+            <div className="flex items-center gap-2">
+              <p className="text-white text-sm font-semibold truncate">{p.name}</p>
               <span className="text-[10px] text-gray-500">{p.team}</span>
-              {p.owners.length > 0 && (
-                <span className="text-[10px] text-gray-600 mx-1">·</span>
-              )}
-              <div className="flex -space-x-1">
-                {p.owners.slice(0, 3).map(char => (
-                  <CharacterBadge key={char} character={char} size="xs" />
-                ))}
-              </div>
             </div>
+            <InlineCupOwners ownersByCup={p.ownersByCup} />
           </div>
 
           {/* Position */}
           <PosBadge pos={p.position} />
+
+          {/* Shares badge */}
+          <span className={`text-[10px] font-bold text-center ${
+            p.shares >= 3 ? 'text-mk-gold' :
+            p.shares >= 2 ? 'text-blue-400' :
+            p.shares >= 1 ? 'text-gray-400' :
+            'text-gray-600'
+          }`}>
+            {p.shares > 0 ? `${p.shares}x` : '—'}
+          </span>
 
           {/* Total points */}
           <span className="text-sm text-white font-bold">{p.totalPts.toFixed(1)}</span>

@@ -120,7 +120,9 @@ export async function onRequestPost({ request, env }) {
     let body;
     try { body = await request.json(); } catch { return json({ error: 'Invalid JSON' }, 400); }
 
-    const { ownerId, powerUpIndex, targetLeague, targetLeagues, action, notes } = body;
+    const { ownerId, powerUpIndex, targetLeague, targetLeagues, action, notes,
+            benchPlayerId, benchPlayerName, targetOwnerId,
+            newOpponentId, newOpponentCharacter, originalOpponentId, kimekChoice } = body;
     const deployAction = action || 'use';
 
     // ─── Validations ───
@@ -145,19 +147,29 @@ export async function onRequestPost({ request, env }) {
       return json({ error: 'You already deployed a power-up this week. Limit: 1 per week.' }, 403);
     }
 
-    // Inventory
-    const invKey = `inventory:${ownerId}`;
-    const invRaw = await kv.get(invKey);
-    const inventory = invRaw ? JSON.parse(invRaw) : [];
-    if (powerUpIndex >= inventory.length) return json({ error: 'Invalid power-up index' }, 400);
-    const powerUp = inventory[powerUpIndex];
-
     // Held item check
     const heldKey = `held:${ownerId}`;
     const heldRaw = await kv.get(heldKey);
     const heldItem = heldRaw ? JSON.parse(heldRaw) : null;
-    if (heldItem && deployAction !== 'use-held' && powerUp.name !== heldItem.name) {
-      return json({ error: `You have a held ${heldItem.name}. You must deploy your held item first.`, heldItem }, 403);
+
+    // Inventory
+    const invKey = `inventory:${ownerId}`;
+    const invRaw = await kv.get(invKey);
+    const inventory = invRaw ? JSON.parse(invRaw) : [];
+
+    let powerUp;
+    if (deployAction === 'use-held') {
+      // Fire the held item — powerUp comes from the held KV, not inventory
+      if (!heldItem) return json({ error: 'You have no held item to deploy.' }, 400);
+      powerUp = heldItem;
+    } else {
+      // Normal deploy from inventory
+      if (powerUpIndex >= inventory.length) return json({ error: 'Invalid power-up index' }, 400);
+      powerUp = inventory[powerUpIndex];
+      // Block if they have a held item they haven't fired yet
+      if (heldItem) {
+        return json({ error: `You have a held ${heldItem.name}. You must fire your held item first before deploying from inventory.`, heldItem }, 403);
+      }
     }
 
     const puDef = POWER_UPS.find(p => p.name === powerUp.name);
@@ -247,6 +259,10 @@ export async function onRequestPost({ request, env }) {
       targetLeague: isMultiShot ? null : (targetLeague || null),
       targetLeagues: isMultiShot ? resolvedLeagues : null,
       notes: notes || '',
+      // Blue Shell: store the player selection made at deploy time
+      ...(benchPlayerId ? { benchPlayerId, benchPlayerName: benchPlayerName || '', targetOwnerId: targetOwnerId || null } : {}),
+      // Kimek's Magic: store the matchup change made at deploy time
+      ...(newOpponentId ? { newOpponentId, newOpponentCharacter: newOpponentCharacter || '', originalOpponentId: originalOpponentId || null, kimekChoice: kimekChoice || '' } : {}),
       submittedAt,
       status: 'pending', // will become 'resolved' after /api/resolve runs
     };

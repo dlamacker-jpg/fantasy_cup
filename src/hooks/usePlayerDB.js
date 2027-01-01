@@ -2,6 +2,19 @@ import { useState, useEffect } from 'react';
 
 const API = 'https://api.sleeper.app/v1';
 
+// ─── 2026 NFL Bye Weeks (Sleeper doesn't populate bye_week) ───
+const BYE_WEEKS_2026 = {
+  CAR: 5, KC: 5,
+  CIN: 6, DET: 6, MIA: 6, MIN: 6,
+  BUF: 7, JAX: 7, LAC: 7, WAS: 7,
+  HOU: 8, NO: 8, NYG: 8, SF: 8,
+  PIT: 9, TEN: 9,
+  CHI: 10, DEN: 10, PHI: 10, TB: 10,
+  ATL: 11, CLE: 11, GB: 11, LAR: 11, NE: 11, SEA: 11,
+  BAL: 13, IND: 13, LV: 13, NYJ: 13,
+  ARI: 14, DAL: 14,
+};
+
 // ─── Lightweight player metadata cache ───
 // Sleeper's /players/nfl is ~30MB. We fetch it once per session and cache in memory.
 let playerCachePromise = null;
@@ -24,6 +37,7 @@ export function fetchPlayerDB() {
           ln: p.last_name || '',
           pos: p.position,
           team: p.team || 'FA',
+          bye: p.bye_week || BYE_WEEKS_2026[p.team] || null,
         };
       }
       playerCache = slim;

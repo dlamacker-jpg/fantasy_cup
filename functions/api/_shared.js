@@ -84,13 +84,10 @@ export const POWER_UPS = [
   { name: 'Lightning',          tier: 4, prob: 4,
     effect: 'Everyone loses -5 pts (except Star holders) + you lose a held item',
     type: 'offensive-aoe', holdable: false },
-  { name: 'Super Horn',         tier: 4, prob: 4,
-    effect: 'All your players guaranteed to hit their projections',
-    type: 'self-boost', holdable: false },
 
   // ─── Tier 5 (2% each = 6% total) ───
   { name: "Kimek's Magic",      tier: 5, prob: 2,
-    effect: 'Change this week\'s matchup to a team of your choosing (can only pick each team once)',
+    effect: 'Change your matchup — random opponent if below them in standings, your choice if above (once per team)',
     type: 'special', holdable: false },
   { name: 'Blue Spiked Shell',  tier: 5, prob: 2,
     effect: 'Force bench an opponent\'s starter (must have a viable replacement)',

@@ -8,11 +8,11 @@ export const ACTIVE_RACERS = [
     ownerId: '1116491330982637568',
     slug: 'funky-kong',
     yearsActive: '2024–present',
-    seasonsPlayed: 2,
+    seasonsPlayed: 3,
     status: 'active',
-    careerRecord: { wins: 50, losses: 34 },
-    seasonBreakdown: '2024: 26-16 | 2025: 24-18',
-    totalPoints: '11,572',
+    careerRecord: { wins: 61, losses: 41 },
+    seasonBreakdown: '2024: 26-16 | 2025: 24-18 | 2026: 11-7',
+    totalPoints: '14,111',
     bestFinish: '11-3 (Flower 2024)',
     worstFinish: '5-9 (Mushroom 2024)',
     tagline: 'The Surfer King',
@@ -26,6 +26,7 @@ export const ACTIVE_RACERS = [
     leagueHistory: [
       { season: '2024', mushroom: '10-4', flower: '11-3', star: '5-9' },
       { season: '2025', mushroom: '5-9', flower: '10-4', star: '9-5' },
+      { season: '2026', mushroom: '3-3', flower: '5-1', star: '3-3' },
     ],
   },
   {
@@ -34,11 +35,11 @@ export const ACTIVE_RACERS = [
     ownerId: '706215196338761728',
     slug: 'bowser',
     yearsActive: '2024–present',
-    seasonsPlayed: 2,
+    seasonsPlayed: 3,
     status: 'active',
-    careerRecord: { wins: 47, losses: 37 },
-    seasonBreakdown: '2024: 21-21 | 2025: 26-16',
-    totalPoints: '11,502',
+    careerRecord: { wins: 56, losses: 46 },
+    seasonBreakdown: '2024: 21-21 | 2025: 26-16 | 2026: 9-9',
+    totalPoints: '13,949',
     bestFinish: '11-3 (Mushroom 2025)',
     worstFinish: '6-8 (Mushroom 2024)',
     tagline: 'The Final Boss',
@@ -52,6 +53,7 @@ export const ACTIVE_RACERS = [
     leagueHistory: [
       { season: '2024', mushroom: '6-8', flower: '8-6', star: '7-7' },
       { season: '2025', mushroom: '11-3', flower: '7-7', star: '8-6' },
+      { season: '2026', mushroom: '3-3', flower: '2-4', star: '4-2' },
     ],
   },
   {
@@ -60,11 +62,11 @@ export const ACTIVE_RACERS = [
     ownerId: '463127531231375360',
     slug: 'wario',
     yearsActive: '2024–present',
-    seasonsPlayed: 2,
+    seasonsPlayed: 3,
     status: 'active',
-    careerRecord: { wins: 46, losses: 37 },
-    seasonBreakdown: '2024: 23-19 | 2025: 23-18',
-    totalPoints: '11,531',
+    careerRecord: { wins: 54, losses: 47 },
+    seasonBreakdown: '2024: 23-19 | 2025: 23-18 | 2026: 8-10',
+    totalPoints: '13,960',
     bestFinish: '10-4 (Mushroom 2025)',
     worstFinish: '6-8 (Star 2024)',
     tagline: 'The Commissioner',
@@ -78,6 +80,7 @@ export const ACTIVE_RACERS = [
     leagueHistory: [
       { season: '2024', mushroom: '8-6', flower: '9-5', star: '6-8' },
       { season: '2025', mushroom: '10-4', flower: '6-8', star: '7-6' },
+      { season: '2026', mushroom: '2-4', flower: '2-4', star: '4-2' },
     ],
   },
   {
@@ -86,11 +89,11 @@ export const ACTIVE_RACERS = [
     ownerId: '705859646421803008',
     slug: 'toad',
     yearsActive: '2024–present',
-    seasonsPlayed: 2,
+    seasonsPlayed: 3,
     status: 'active',
-    careerRecord: { wins: 44, losses: 40 },
-    seasonBreakdown: '2024: 23-19 | 2025: 21-21',
-    totalPoints: '11,392',
+    careerRecord: { wins: 53, losses: 49 },
+    seasonBreakdown: '2024: 23-19 | 2025: 21-21 | 2026: 9-9',
+    totalPoints: '13,707',
     bestFinish: '10-4 (Star 2025)',
     worstFinish: '4-10 (Mushroom 2025)',
     tagline: 'The Wildcard',
@@ -104,6 +107,7 @@ export const ACTIVE_RACERS = [
     leagueHistory: [
       { season: '2024', mushroom: '8-6', flower: '7-7', star: '8-6' },
       { season: '2025', mushroom: '4-10', flower: '7-7', star: '10-4' },
+      { season: '2026', mushroom: '5-1', flower: '3-3', star: '1-5' },
     ],
   },
   {
@@ -112,11 +116,11 @@ export const ACTIVE_RACERS = [
     ownerId: '1119389966993399808',
     slug: 'dry-bones',
     yearsActive: '2024–present',
-    seasonsPlayed: 2,
+    seasonsPlayed: 3,
     status: 'active',
-    careerRecord: { wins: 43, losses: 41 },
-    seasonBreakdown: '2024: 19-23 | 2025: 24-18',
-    totalPoints: '10,327',
+    careerRecord: { wins: 48, losses: 54 },
+    seasonBreakdown: '2024: 19-23 | 2025: 24-18 | 2026: 5-13',
+    totalPoints: '12,428',
     bestFinish: '9-5 (Star 2025)',
     worstFinish: '5-9 (Flower 2024)',
     tagline: 'The Comeback Skeleton',
@@ -130,6 +134,7 @@ export const ACTIVE_RACERS = [
     leagueHistory: [
       { season: '2024', mushroom: '7-7', flower: '5-9', star: '7-7' },
       { season: '2025', mushroom: '8-6', flower: '7-7', star: '9-5' },
+      { season: '2026', mushroom: '3-3', flower: '1-5', star: '1-5' },
     ],
   },
   {
@@ -138,11 +143,11 @@ export const ACTIVE_RACERS = [
     ownerId: '704399963739717632',
     slug: 'mario',
     yearsActive: '2024–present',
-    seasonsPlayed: 2,
+    seasonsPlayed: 3,
     status: 'active',
-    careerRecord: { wins: 43, losses: 41 },
-    seasonBreakdown: '2024: 30-12 | 2025: 13-29',
-    totalPoints: '10,605',
+    careerRecord: { wins: 51, losses: 51 },
+    seasonBreakdown: '2024: 30-12 | 2025: 13-29 | 2026: 8-10',
+    totalPoints: '12,858',
     bestFinish: '11-3 (Mushroom 2024)',
     worstFinish: '2-12 (Star 2025)',
     tagline: 'The Fallen Hero',
@@ -156,6 +161,7 @@ export const ACTIVE_RACERS = [
     leagueHistory: [
       { season: '2024', mushroom: '11-3', flower: '9-5', star: '10-4' },
       { season: '2025', mushroom: '5-9', flower: '6-8', star: '2-12' },
+      { season: '2026', mushroom: '2-4', flower: '4-2', star: '2-4' },
     ],
   },
   {
@@ -164,11 +170,11 @@ export const ACTIVE_RACERS = [
     ownerId: '854901967166734336',
     slug: 'luigi',
     yearsActive: '2024–present',
-    seasonsPlayed: 2,
+    seasonsPlayed: 3,
     status: 'active',
-    careerRecord: { wins: 42, losses: 41 },
-    seasonBreakdown: '2024: 20-22 | 2025: 22-19',
-    totalPoints: '10,952',
+    careerRecord: { wins: 48, losses: 53 },
+    seasonBreakdown: '2024: 20-22 | 2025: 22-19 | 2026: 6-12',
+    totalPoints: '13,235',
     bestFinish: '9-4 (Star 2025)',
     worstFinish: '5-9 (Star 2024)',
     tagline: 'Player Two',
@@ -182,6 +188,7 @@ export const ACTIVE_RACERS = [
     leagueHistory: [
       { season: '2024', mushroom: '8-6', flower: '7-7', star: '5-9' },
       { season: '2025', mushroom: '6-8', flower: '7-7', star: '9-4' },
+      { season: '2026', mushroom: '0-6', flower: '4-2', star: '2-4' },
     ],
   },
   {
@@ -190,11 +197,11 @@ export const ACTIVE_RACERS = [
     ownerId: '863922541440425984',
     slug: 'donkey-kong',
     yearsActive: '2024–present',
-    seasonsPlayed: 2,
+    seasonsPlayed: 3,
     status: 'active',
-    careerRecord: { wins: 41, losses: 43 },
-    seasonBreakdown: '2024: 17-25 | 2025: 24-18',
-    totalPoints: '11,039',
+    careerRecord: { wins: 52, losses: 50 },
+    seasonBreakdown: '2024: 17-25 | 2025: 24-18 | 2026: 11-7',
+    totalPoints: '13,591',
     bestFinish: '10-4 (Flower 2025)',
     worstFinish: '4-10 (Star 2024)',
     tagline: 'The App Builder',
@@ -208,6 +215,7 @@ export const ACTIVE_RACERS = [
     leagueHistory: [
       { season: '2024', mushroom: '6-8', flower: '7-7', star: '4-10' },
       { season: '2025', mushroom: '7-7', flower: '10-4', star: '7-7' },
+      { season: '2026', mushroom: '4-2', flower: '4-2', star: '3-3' },
     ],
   },
   {
@@ -216,11 +224,11 @@ export const ACTIVE_RACERS = [
     ownerId: '703682735146901504',
     slug: 'yoshi',
     yearsActive: '2024–present',
-    seasonsPlayed: 2,
+    seasonsPlayed: 3,
     status: 'active',
-    careerRecord: { wins: 39, losses: 45 },
-    seasonBreakdown: '2024: 18-24 | 2025: 21-21',
-    totalPoints: '11,073',
+    careerRecord: { wins: 45, losses: 57 },
+    seasonBreakdown: '2024: 18-24 | 2025: 21-21 | 2026: 6-12',
+    totalPoints: '13,503',
     bestFinish: '9-5 (Flower 2025)',
     worstFinish: '4-10 (Flower 2024)',
     tagline: 'The Egg Layer',
@@ -234,6 +242,7 @@ export const ACTIVE_RACERS = [
     leagueHistory: [
       { season: '2024', mushroom: '7-7', flower: '4-10', star: '7-7' },
       { season: '2025', mushroom: '6-8', flower: '9-5', star: '6-8' },
+      { season: '2026', mushroom: '2-4', flower: '1-5', star: '3-3' },
     ],
   },
   {
@@ -242,11 +251,11 @@ export const ACTIVE_RACERS = [
     ownerId: '706674136713359360',
     slug: 'princess-peach',
     yearsActive: '2024–present',
-    seasonsPlayed: 2,
+    seasonsPlayed: 3,
     status: 'active',
-    careerRecord: { wins: 36, losses: 48 },
-    seasonBreakdown: '2024: 19-23 | 2025: 17-25',
-    totalPoints: '10,847',
+    careerRecord: { wins: 44, losses: 58 },
+    seasonBreakdown: '2024: 19-23 | 2025: 17-25 | 2026: 8-10',
+    totalPoints: '13,249',
     bestFinish: '8-6 (Star 2024)',
     worstFinish: '5-9 (Mushroom 2024)',
     tagline: 'The Princess in Peril',
@@ -260,6 +269,7 @@ export const ACTIVE_RACERS = [
     leagueHistory: [
       { season: '2024', mushroom: '5-9', flower: '6-8', star: '8-6' },
       { season: '2025', mushroom: '6-8', flower: '5-9', star: '6-8' },
+      { season: '2026', mushroom: '2-4', flower: '1-5', star: '5-1' },
     ],
   },
   {
@@ -268,13 +278,13 @@ export const ACTIVE_RACERS = [
     ownerId: '862405907403968512',
     slug: 'waluigi',
     yearsActive: '2026–present',
-    seasonsPlayed: 0,
+    seasonsPlayed: 1,
     status: 'active',
-    careerRecord: { wins: 0, losses: 0 },
-    seasonBreakdown: '2026: TBD',
-    totalPoints: '0',
-    bestFinish: 'N/A',
-    worstFinish: 'N/A',
+    careerRecord: { wins: 13, losses: 5 },
+    seasonBreakdown: '2026: 13-5',
+    totalPoints: '2,434',
+    bestFinish: '5-1 (Mushroom & Flower 2026)',
+    worstFinish: '3-3 (Star 2026)',
     tagline: 'The New Villain',
     superlative: 'Rookie to Watch',
     bio: 'Waluigi finally got his invite. Replacing Koopa Troopa\'s 29-55 record shouldn\'t be hard, but knowing Waluigi, he\'ll find a way to make it dramatic.',
@@ -283,7 +293,9 @@ export const ACTIVE_RACERS = [
       'First season pending — 2026 will define the Waluigi era',
       'The bar is literally on the floor. Just don\'t go 2-12.',
     ],
-    leagueHistory: [],
+    leagueHistory: [
+      { season: '2026', mushroom: '5-1', flower: '5-1', star: '3-3' },
+    ],
   },
   {
     name: 'Shay Melby',
@@ -291,13 +303,13 @@ export const ACTIVE_RACERS = [
     ownerId: '706673856089223168',
     slug: 'king-boo',
     yearsActive: '2026–present',
-    seasonsPlayed: 0,
+    seasonsPlayed: 1,
     status: 'active',
-    careerRecord: { wins: 0, losses: 0 },
-    seasonBreakdown: '2026: TBD',
-    totalPoints: '0',
-    bestFinish: 'N/A',
-    worstFinish: 'N/A',
+    careerRecord: { wins: 14, losses: 4 },
+    seasonBreakdown: '2026: 14-4',
+    totalPoints: '2,777',
+    bestFinish: '5-1 (Mushroom & Star 2026)',
+    worstFinish: '4-2 (Flower 2026)',
     tagline: 'The Ghost Reborn',
     superlative: 'Dark Horse',
     bio: 'King Boo rises from the grave with a new face behind the mask. Shay inherits the ghost crown and Eric\'s 43-41 record to live up to.',
@@ -306,7 +318,9 @@ export const ACTIVE_RACERS = [
       'First season pending — 2026 is the proving ground',
       'Inheriting an above-.500 legacy is a double-edged sword',
     ],
-    leagueHistory: [],
+    leagueHistory: [
+      { season: '2026', mushroom: '5-1', flower: '4-2', star: '5-1' },
+    ],
   },
 ];
 
@@ -372,6 +386,51 @@ export const DEPARTED_RACERS = [
 ];
 
 export const ALL_RACERS = [...ACTIVE_RACERS, ...DEPARTED_RACERS];
+
+// ─── Prior season records (pre-2026, static historical data) ───
+// These are the cumulative W/L from 2024-2025 and don't change.
+// 2026 records are pulled live from Sleeper to stay current with power-ups.
+const PRIOR_SEASON_RECORDS = {
+  '1116491330982637568': { wins: 50, losses: 34 },  // Funky Kong (2024: 26-16, 2025: 24-18)
+  '706215196338761728':  { wins: 47, losses: 37 },  // Bowser     (2024: 21-21, 2025: 26-16)
+  '463127531231375360':  { wins: 46, losses: 37 },  // Wario      (2024: 23-19, 2025: 23-18)
+  '705859646421803008':  { wins: 44, losses: 40 },  // Toad       (2024: 23-19, 2025: 21-21)
+  '1119389966993399808': { wins: 43, losses: 41 },  // Dry Bones  (2024: 19-23, 2025: 24-18)
+  '704399963739717632':  { wins: 43, losses: 41 },  // Mario      (2024: 30-12, 2025: 13-29)
+  '854901967166734336':  { wins: 42, losses: 41 },  // Luigi      (2024: 20-22, 2025: 22-19)
+  '863922541440425984':  { wins: 41, losses: 43 },  // Donkey Kong(2024: 17-25, 2025: 24-18)
+  '703682735146901504':  { wins: 39, losses: 45 },  // Yoshi      (2024: 18-24, 2025: 21-21)
+  '706674136713359360':  { wins: 36, losses: 48 },  // Peach      (2024: 19-23, 2025: 17-25)
+  '862405907403968512':  { wins: 0,  losses: 0  },  // Waluigi    (2026 rookie)
+  '706673856089223168':  { wins: 0,  losses: 0  },  // King Boo   (2026 rookie)
+  '968217113603219456':  { wins: 29, losses: 55 },  // Koopa Troopa (departed)
+  '704557122054057984':  { wins: 43, losses: 41 },  // King Boo OG (departed)
+};
+
+// Compute dynamic career record by combining prior seasons + live Sleeper data
+// leaderboard = sleeper.data.leaderboard (from useSleeper hook)
+export function getDynamicCareerRecord(ownerId, leaderboard) {
+  const prior = PRIOR_SEASON_RECORDS[ownerId] || { wins: 0, losses: 0 };
+  if (!leaderboard) return prior;
+
+  // Find this owner's current-season aggregate W/L from leaderboard
+  const entry = leaderboard.find(t => t.ownerId === ownerId);
+  if (!entry) return prior;
+
+  // Sum wins/losses across all cups for this season
+  let seasonWins = 0, seasonLosses = 0;
+  if (entry.cups) {
+    Object.values(entry.cups).forEach(cup => {
+      seasonWins += cup.wins || 0;
+      seasonLosses += cup.losses || 0;
+    });
+  }
+
+  return {
+    wins: prior.wins + seasonWins,
+    losses: prior.losses + seasonLosses,
+  };
+}
 
 export function getRacerBySlug(slug) {
   return ALL_RACERS.find(r => r.slug === slug) || null;

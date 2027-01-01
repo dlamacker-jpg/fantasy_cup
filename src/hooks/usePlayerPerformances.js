@@ -21,6 +21,8 @@ export function usePlayerPerformances(cupData) {
     // seasonAgg[playerId] = { totalPts, gamesPlayed, weeklyScores: [], bestWeek, bestPts, owners: Set }
     const seasonAgg = {};
     const weekSet = new Set();
+    // Track per-cup ownership: playerCupOwners[playerId][cupKey] = { character, ownerName }
+    const playerCupOwners = {};
 
     for (const cupKey of cups) {
       const cup = cupData[cupKey];
@@ -52,6 +54,15 @@ export function usePlayerPerformances(cupData) {
             if (pts == null || pts <= 0) continue;
             const p = playerDB[pid];
             if (!p) continue;
+
+            // Track per-cup ownership (latest week wins)
+            if (owner.character) {
+              if (!playerCupOwners[pid]) playerCupOwners[pid] = {};
+              playerCupOwners[pid][cupKey] = {
+                character: owner.character,
+                ownerName: owner.ownerName,
+              };
+            }
 
             // Track best performance per player per week (across cups)
             if (!playerWeekScores[pid]) playerWeekScores[pid] = {};
@@ -115,6 +126,12 @@ export function usePlayerPerformances(cupData) {
         if (!entry) continue;
         const p = playerDB[pid];
         if (!p) continue;
+        const cupOwners = playerCupOwners[pid] || {};
+        const ownersByCup = Object.entries(cupOwners).map(([ck, info]) => ({
+          cupKey: ck,
+          character: info.character,
+          ownerName: info.ownerName,
+        }));
         performers.push({
           playerId: pid,
           name: p.pos === 'DEF' ? `${p.fn} ${p.ln}`.trim() : `${p.fn} ${p.ln}`.trim(),
@@ -125,6 +142,8 @@ export function usePlayerPerformances(cupData) {
           ownerName: entry.ownerName,
           character: entry.character,
           isStarter: entry.isStarter,
+          ownersByCup,
+          shares: ownersByCup.length,
         });
       }
       performers.sort((a, b) => b.points - a.points);
@@ -144,6 +163,14 @@ export function usePlayerPerformances(cupData) {
       const priorAvg = prior3.length ? prior3.reduce((s, w) => s + w.points, 0) / prior3.length : 0;
       const trend = prior3.length ? recentAvg - priorAvg : 0;
 
+      // Build per-cup ownership breakdown
+      const cupOwners = playerCupOwners[pid] || {};
+      const ownersByCup = Object.entries(cupOwners).map(([cupKey, info]) => ({
+        cupKey,
+        character: info.character,
+        ownerName: info.ownerName,
+      }));
+
       seasonTop.push({
         playerId: pid,
         name: `${p.fn} ${p.ln}`.trim(),
@@ -156,11 +183,13 @@ export function usePlayerPerformances(cupData) {
         bestPts: agg.bestPts,
         trend,
         owners: Array.from(agg.owners),
+        ownersByCup,
+        shares: ownersByCup.length,
       });
     }
     seasonTop.sort((a, b) => b.totalPts - a.totalPts);
 
-    return { weeklyTop, seasonTop: seasonTop.slice(0, 100), weeks, positions };
+    return { weeklyTop, seasonTop: seasonTop.slice(0, 100), allPlayers: seasonTop, weeks, positions, playerCupOwners };
   }, [playerDB, cupData]);
 
   return { loading, ...result };
