@@ -3696,7 +3696,7 @@ export const NEWSLETTERS = [
       {
         type: "storylines",
         title: "📰 Storylines",
-        stories: [
+        items: [
           {
             emoji: "🦖",
             title: "Yoshi 189.70 — Waluigi 183.74: A Playoff Classic",
@@ -3849,7 +3849,7 @@ export const NEWSLETTERS = [
       {
         type: "storylines",
         title: "📰 Storylines",
-        stories: [
+        items: [
           {
             emoji: "👑",
             title: "King Boo: 2-for-3 and Into Two Finals",
