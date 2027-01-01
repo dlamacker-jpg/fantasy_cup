@@ -3920,49 +3920,80 @@ export const NEWSLETTERS = [
       },
       {
         type: "storylines",
-        title: "🏁 Championship Week — Overall Cup Placement Scenarios",
+        title: "🏁 Championship Week — Overall Cup Points Scenarios",
         items: [
           {
             emoji: "👑",
-            title: "King Boo Has Clinched the Overall Title",
-            body: "Even if King Boo goes 0-2 in his championship games, he finishes 32-15 — still two full wins ahead of Funky Kong's best possible record of 31-17. The overall crown belongs to Shay. The only question left is whether he finishes 34-13 (the sweep), 33-14, or 32-15."
+            title: "King Boo Has Clinched the Overall Title (885-970 pts)",
+            body: "King Boo's regular season dominance (580 reg pts across three cups) means even his WORST championship week — losing both finals and the 3rd-place game — gives him 885 total points. That still clears Funky Kong's best-case of 870. The crown is Shay's. The only question is how big the margin gets."
           },
           {
             emoji: "🐒",
-            title: "Funky Kong Locked Into 2nd Place",
-            body: "Funky Kong finishes either 31-17 (with a Star Cup title) or 30-18 (runner-up). Either way, he's comfortably ahead of everyone below him and can't catch King Boo. Connor locks up the 2nd-place overall finish regardless of the Star Cup result."
+            title: "Funky Kong Locked Into 2nd Place (805-870 pts)",
+            body: "Even Funky Kong's floor of 805 (losing all three placement games) clears Waluigi's ceiling of 700. Connor's 2nd overall is secure. His upside scenario — winning the Star Cup title (150 playoff pts) — could push him to 870, but 2nd place is his regardless."
           },
           {
-            emoji: "🦍",
-            title: "DK vs Waluigi: The Battle for 3rd",
-            body: "This is the real placement drama. Waluigi is locked at 25-21. If DK wins the Flower Cup, he jumps to 25-21 — tying Waluigi for 3rd. If DK loses, he finishes 24-22 (4th). So DK's Flower Cup final against King Boo isn't just about the trophy — it's about the overall podium."
+            emoji: "🏴‍☠️",
+            title: "Waluigi: 3rd Place Locked (670-700 pts)",
+            body: "Waluigi has 470 reg pts plus 50 from his Star Cup 5th-place finish, and is playing for 3rd or 4th in both Mushroom and Flower. His range of 670-700 is well clear of anyone below. The 3-4 swing (90 vs 75 playoff pts per cup) is only about bragging rights within his own total."
           },
           {
             emoji: "🍑",
-            title: "Peach and Bowser: Frozen in Place",
-            body: "Princess Peach (23-21) and Bowser (22-21) are both eliminated and their records are final. Peach finishes 5th and Bowser 6th regardless of championship results — unless DK loses, which would keep DK at 24-22 and leave the 3rd-through-6th order as Waluigi, DK, Peach, Bowser."
+            title: "Peach, Toad, Yoshi, DK, Bowser: The 4th-8th Scramble",
+            body: "This is where it gets wild. Five characters have overlapping point ranges:\n\n• Princess Peach: 630-655\n• Toad: 585-630\n• Yoshi: 580-625\n• Donkey Kong: 575-615\n• Bowser: 580-600\n\nPeach's floor (630) beats everyone else's ceiling except her own, so she's likely 4th. But Toad, Yoshi, DK, and Bowser are all within 50 points of each other — championship results will shuffle 5th through 8th completely."
           },
           {
-            emoji: "🦖",
-            title: "Yoshi's Ceiling: 7th at Best",
-            body: "Even with a Star Cup title, Yoshi goes from 21-23 to 22-23 — not enough to pass Bowser (22-21). The Cinderella run earns a trophy but can't move the needle on overall placement. Still, winning a cup title from the 6-seed would be the upset story of the season."
-          },
-          {
-            emoji: "🍄",
-            title: "Toad's Ceiling: 8th at Best",
-            body: "Toad is 20-23 entering the Mushroom Cup final. A win gets him to 21-23 — tying Yoshi's current record but not passing anyone above. A loss keeps him at 20-24. The Mushroom Cup trophy is the prize, not a standings climb."
+            emoji: "🦍",
+            title: "DK's Points Paradox",
+            body: "Donkey Kong's range is 575-615 — heavily dependent on the Flower Cup final. Winning it adds 150 playoff pts (pushing to 615), while losing adds 115 (settling at 580). That 35-point swing could be the difference between 5th and 8th overall. Meanwhile, his Mushroom Cup sacko game (11th vs 12th) is only worth 5 points — but every point matters in this traffic jam."
           },
           {
             emoji: "📊",
-            title: "Final Standings Scenarios at a Glance",
-            body: "1st: King Boo (32-15 to 34-13) — CLINCHED\n2nd: Funky Kong (30-18 or 31-17) — CLINCHED\n3rd: Waluigi (25-21) or DK (25-21 if he wins Flower) — TBD\n4th: DK (24-22 if he loses) or Waluigi — TBD\n5th: Princess Peach (23-21) — LOCKED\n6th: Bowser (22-21) — LOCKED\n7th-8th: Yoshi/Toad depending on results\n9th: Luigi (19-24) — LOCKED\n10th: Wario (18-25) — LOCKED\n11th: Mario (16-26) — LOCKED\n12th: Dry Bones (14-28) — LOCKED"
+            title: "Overall Points Leaderboard Entering Championship Week",
+            body: "1st: King Boo (885-970) — CLINCHED\n2nd: Funky Kong (805-870) — CLINCHED\n3rd: Waluigi (670-700) — CLINCHED\n4th: Princess Peach (630-655) — likely locked\n5th-8th: Toad (585-630) / Yoshi (580-625) / DK (575-615) / Bowser (580-600) — WIDE OPEN\n9th: Luigi (445-450) — LOCKED\n10th: Wario (430-440) — LOCKED\n11th: Dry Bones (385-405) — LOCKED\n12th: Mario (375) — LOCKED (overall sacko)"
+          }
+        ]
+      },
+      {
+        type: "storylines",
+        title: "💀 The Sacko Race — Who Finishes Last?",
+        items: [
+          {
+            emoji: "💀",
+            title: "Mario Is the Overall Sacko — And It's Already Over",
+            body: "Here's the twist nobody expected: despite Dry Bones owning the worst W-L record (14-28), MARIO holds the overall sacko at 375 total cup points — and it's locked. All three of Mario's consolation placements are finalized (10th in Mushroom, 9th in Flower, 9th in Star). Dry Bones' FLOOR is 385 points. Lance Sovde's Mario is the 2026 Fantasy Cup toilet seat champion no matter what happens in Week 17."
+          },
+          {
+            emoji: "🤔",
+            title: "How Did Mario Finish Below Dry Bones?",
+            body: "Regular season position points tell the story. Mario finished 12th in Mushroom (90 reg pts), 10th in Flower (110), and 9th in Star (120) = 320 total reg points. Dry Bones finished 8th in Mushroom (130), 8th in Flower (130), and 12th in Star (90) = 350 total reg points. Dry Bones' losses were concentrated in one cup while placing respectably in the other two. The points system rewards consistency across cups — and Mario was bad everywhere."
+          },
+          {
+            emoji: "💀",
+            title: "Three Sacko Matches Still on the Line",
+            body: "Even though the overall sacko is settled, three cup-level sacko games play out in Week 17. The loser of each finishes 12th in that cup with 0 consolation points:\n\n🍄 Mushroom Cup Sacko: Donkey Kong vs Luigi\n🌸 Flower Cup Sacko: Wario vs Dry Bones\n⭐ Star Cup Sacko: Dry Bones vs Wario"
+          },
+          {
+            emoji: "🦍",
+            title: "DK's Wild Championship Week",
+            body: "The craziest storyline of championship week: Donkey Kong is simultaneously playing in the Flower Cup CHAMPIONSHIP against King Boo AND the Mushroom Cup SACKO against Luigi. DK could win a trophy and a toilet seat in the same week. And that Mushroom sacko is worth 5 overall points (11th=5 vs 12th=0) — which could swing DK between 5th and 8th in the packed 4th-8th cluster."
+          },
+          {
+            emoji: "🏴‍☠️",
+            title: "Wario vs Dry Bones: The Double Sacko Showdown",
+            body: "Wario and Dry Bones face each other in BOTH the Flower and Star Cup sackos. Combined, 10 consolation points are at stake (5 per cup for the winner, 0 for the loser). Wario's range is 430-440, Dry Bones' is 385-405 — neither can escape 10th/11th, but pride is on the line. Whoever loses both gets double-zeroed in the consolation brackets."
+          },
+          {
+            emoji: "📊",
+            title: "Consolation Points Breakdown",
+            body: "Cup placements 7-12 earn consolation points: 7th=45, 8th=35, 9th=20, 10th=15, 11th=5, 12th=0. These add to regular season position points to determine overall standings. That's why the sacko games matter — and why Dry Bones' 7th/8th match against Bowser in Mushroom (worth 45 or 35 pts) is actually more impactful than either of his sacko games."
           }
         ]
       },
       {
         type: "closing",
         title: "Championship Week",
-        body: "The brackets are down to the final two in every cup. Three titles on the line.\n\nWeek 17 Championship matchups:\n• 🍄 Mushroom Cup Final: King Boo vs Toad\n• 🌸 Flower Cup Final: King Boo vs Donkey Kong\n• ⭐ Star Cup Final: Funky Kong vs Yoshi\n\nKing Boo is playing for two trophies. DK is the underdog in Flower. Yoshi and Funky Kong — two upsetters — battle for the Star Cup. This is what 17 weeks have been building toward.\n\nMay the best racers win.",
+        body: "The brackets are down to the final two in every cup — and the bottom is just as dramatic as the top.\n\nWeek 17 Championship matchups:\n• 🍄 Mushroom Cup Final: King Boo vs Toad\n• 🌸 Flower Cup Final: King Boo vs Donkey Kong\n• ⭐ Star Cup Final: Funky Kong vs Yoshi\n\nWeek 17 Sacko matchups:\n• 🍄 Mushroom Cup Sacko: Donkey Kong vs Luigi\n• 🌸 Flower Cup Sacko: Wario vs Dry Bones\n• ⭐ Star Cup Sacko: Dry Bones vs Wario\n\nKing Boo is playing for two trophies. DK is the underdog in Flower and fighting for survival in Mushroom. Dry Bones and Wario are locked in a two-game sacko battle. This is what 17 weeks have been building toward.\n\nMay the best racers win — and may the worst ones own it.",
         signoff: "— The Fantasy Cup Newsletter"
       }
     ]
