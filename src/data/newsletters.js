@@ -3617,6 +3617,7 @@ export const NEWSLETTERS = [
   },
   {
     slug: "week-15-2026",
+    edition: "Week 15 Recap",
     week: 15,
     season: 2026,
     title: "Playoff Pandemonium",
@@ -3769,6 +3770,7 @@ export const NEWSLETTERS = [
   },
   {
     slug: "week-16-2026",
+    edition: "Week 16 Recap",
     week: 16,
     season: 2026,
     title: "Championship Weekend Is Set",
